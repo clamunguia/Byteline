@@ -19,12 +19,12 @@ Byteline is a technology news site built on AEM Edge Delivery Services, with con
 
 | Page | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Landing | 99 | 100 | 100 | 69 | 2.0 s | 0.017 | 0 ms |
-| Article | 100 | 100 | 100 | 69 | 1.7 s | 0 | 0 ms |
+| Landing | 100 | 100 | 100 | 69 | 1.7 s | 0.016 | 0 ms |
+| Article | 100 | 100 | 100 | 69 | 1.5 s | 0 | 0 ms |
 
 Screenshots: [`docs/pagespeed/landing-mobile.png`](docs/pagespeed/landing-mobile.png) and [`docs/pagespeed/article-mobile.png`](docs/pagespeed/article-mobile.png).
 
-The only failing SEO audit is "Page is blocked from indexing". Edge Delivery sends `x-robots-tag: noindex, nofollow` on every `*.aem.page` and `*.aem.live` host, so these test domains never compete with a site's production domain in search results. It goes away once a production domain is configured; it is not set by this code.
+Every SEO audit passes except "Page is blocked from indexing", which on its own takes the SEO score to 69. Edge Delivery sends `x-robots-tag: noindex, nofollow` on every `*.aem.page` and `*.aem.live` host, so these test domains never compete with a site's production domain in search results. It goes away once a production domain is configured; it is not set by this code.
 
 ### Constraints followed
 
