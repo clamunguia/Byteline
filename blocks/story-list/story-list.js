@@ -25,6 +25,11 @@ export default function decorate(block) {
     const link = [...headerRow.querySelectorAll('a')].find((a) => !title.contains(a));
     if (link) {
       link.className = 'more-link';
+      // "View all" → "View all latest" for screen readers and crawlers
+      const hidden = document.createElement('span');
+      hidden.className = 'visually-hidden';
+      hidden.textContent = ` ${title.textContent.trim().toLowerCase()}`;
+      link.append(hidden);
       header.append(link);
     }
     fragment.append(header);
