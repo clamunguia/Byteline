@@ -21,12 +21,11 @@ export default function decorate(block) {
   if (mediaCell) {
     article.append(buildMedia(mediaCell, isOpinion ? {
       className: 'lead-story-media',
-      breakpoints: [{ width: '320' }],
+      sizes: '(min-width: 600px) 140px, 112px',
       size: [480, 480],
     } : {
       className: 'lead-story-media',
-      eager: true,
-      breakpoints: [{ media: '(min-width: 600px)', width: '1600' }, { width: '750' }],
+      eager: true, // its srcset comes from loadEager (LCP_SIZES)
       size: [1600, 900],
     }));
   }

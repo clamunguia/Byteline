@@ -10,8 +10,13 @@ export default function decorate(block) {
   const ul = document.createElement('ul');
   ul.className = 'cards-list';
   const stories = block.classList.contains('stories');
-  // stories: on phones, every card after the first is a compact row with a 116 px thumbnail
-  const compact = [{ media: '(min-width: 600px)', width: '750' }, { width: '320' }];
+  // stories: three across on desktop, two on tablets; on phones the first card is full width
+  // and the others are compact rows with a 116 px thumbnail
+  const sizesFor = (index) => {
+    if (!stories) return '(min-width: 600px) 50vw, 100vw';
+    const phone = index === 0 ? '100vw' : '116px';
+    return `(min-width: 1280px) 373px, (min-width: 900px) 30vw, (min-width: 600px) ${index === 0 ? '46vw' : '45vw'}, ${phone}`;
+  };
   [...block.children].forEach((row, index) => {
     const li = document.createElement('li');
     const cells = [...row.children];
@@ -19,7 +24,7 @@ export default function decorate(block) {
     if (mediaCell) {
       li.append(buildMedia(mediaCell, {
         className: 'cards-card-image',
-        ...(stories && index > 0 ? { breakpoints: compact } : {}),
+        sizes: sizesFor(index),
       }));
     }
 

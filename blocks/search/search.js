@@ -1,4 +1,5 @@
-import { createOptimizedPicture, readBlockConfig } from '../../scripts/aem.js';
+import { readBlockConfig } from '../../scripts/aem.js';
+import { createResponsivePicture } from '../../scripts/images.js';
 
 /**
  * Search: a text field and a results list over the query index.
@@ -170,11 +171,11 @@ function renderResult(article, terms) {
   if (article.image) {
     const media = document.createElement('div');
     media.className = 'search-result-image';
-    const picture = createOptimizedPicture(article.image, '', false, [{ width: '750' }]);
-    const img = picture.querySelector('img');
-    img.width = 1200;
-    img.height = 900;
-    media.append(picture);
+    media.append(createResponsivePicture(article.image, '', {
+      sizes: '(min-width: 1280px) 373px, (min-width: 900px) 30vw, (min-width: 600px) 45vw, 116px',
+      width: 1200,
+      height: 900,
+    }));
     li.append(media);
   }
 

@@ -14,6 +14,7 @@ import {
   toCamelCase,
   toClassName,
 } from './aem.js';
+import { setResponsiveSources } from './images.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
   const innerTT = window.trustedTypes.createPolicy('tt-inner', {
@@ -214,6 +215,17 @@ async function loadTemplate(main) {
 }
 
 /**
+ * How wide the LCP image (the first image) is shown, per template.
+ * landing: the lead story, about 60% of the page on desktop, edge to edge on phones.
+ * article: the hero, the full content width.
+ */
+const LCP_SIZES = {
+  landing: '(min-width: 1280px) 750px, (min-width: 900px) 60vw, 100vw',
+  article: '(min-width: 1280px) 1184px, 100vw',
+  default: '100vw',
+};
+
+/**
  * Loads everything needed to get to LCP.
  * @param {Element} doc The container element
  */
@@ -222,9 +234,12 @@ async function loadEager(doc) {
   decorateTemplateAndTheme();
   const main = doc.querySelector('main');
   if (main) {
-    // start downloading the LCP image (the first image) right away, before blocks load
+    // start downloading the LCP image (the first image) right away, before blocks load,
+    // already with the srcset for its slot, so it is downloaded once and at the right size
     const lcpImage = main.querySelector('img');
     if (lcpImage) {
+      const picture = lcpImage.closest('picture');
+      if (picture) setResponsiveSources(picture, LCP_SIZES[getMetadata('template')] || LCP_SIZES.default);
       lcpImage.loading = 'eager';
       lcpImage.fetchPriority = 'high';
     }

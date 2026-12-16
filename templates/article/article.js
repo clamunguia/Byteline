@@ -1,6 +1,6 @@
+import { createResponsivePicture, setResponsiveSources } from '../../scripts/images.js';
 import {
   buildBlock,
-  createOptimizedPicture,
   decorateBlock,
   decorateIcons,
   getMetadata,
@@ -99,6 +99,8 @@ function buildFigure(picture, { hero = false } = {}) {
     && next.textContent.trim() === next.firstElementChild.textContent.trim();
 
   const img = picture.querySelector('img');
+  // inline images are shown at the body width; the hero already got its srcset in loadEager
+  if (img && !hero) setResponsiveSources(picture, '(min-width: 900px) 640px, calc(100vw - 40px)');
   if (img) {
     if (!img.getAttribute('width')) img.setAttribute('width', hero ? 1600 : 1200);
     if (!img.getAttribute('height')) img.setAttribute('height', hero ? 900 : 800);
@@ -209,11 +211,10 @@ function buildActions(title) {
 
 /** A small round author photo as an optimized <picture>, sized for its slot. */
 function authorPicture(src, className, size) {
-  const picture = createOptimizedPicture(src, '', false, [{ width: String(size * 2) }]);
-  const img = picture.querySelector('img');
-  img.className = className;
-  img.width = size;
-  img.height = size;
+  const picture = createResponsivePicture(src, '', {
+    sizes: `${size}px`, width: size, height: size, widths: [96, 160, 320],
+  });
+  picture.querySelector('img').className = className;
   return picture;
 }
 

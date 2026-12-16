@@ -1,4 +1,4 @@
-import { createOptimizedPicture } from './aem.js';
+import { createResponsivePicture } from './images.js';
 
 /**
  * Wraps loose text nodes and inline elements of a cell in paragraphs, so a cell
@@ -48,12 +48,12 @@ export function isMediaCell(cell) {
  * @param {object} options
  * @param {string} options.className class for the wrapper
  * @param {boolean} [options.eager] load the image eagerly with high priority (LCP image)
- * @param {object[]} [options.breakpoints] createOptimizedPicture breakpoints
+ * @param {string} [options.sizes] the slot's `sizes` (how wide the image is shown)
  * @param {number[]} [options.size] fallback [width, height] when the image has none
  * @returns {HTMLElement}
  */
 export function buildMedia(cell, {
-  className, eager = false, breakpoints = [{ width: '750' }], size = [1200, 900],
+  className, eager = false, sizes = '100vw', size = [1200, 900],
 }) {
   const media = document.createElement('div');
   media.className = className;
@@ -61,10 +61,12 @@ export function buildMedia(cell, {
   if (img) {
     const width = img.getAttribute('width') || size[0];
     const height = img.getAttribute('height') || size[1];
-    // The LCP image keeps its authored <picture>: the browser has already started
-    // downloading it (see loadEager), so building a new one would fetch it twice.
+    // The LCP image keeps its authored <picture>: loadEager has already given it its
+    // srcset and started the download, so building a new one would fetch it twice.
     const authored = eager ? img.closest('picture') : null;
-    const picture = authored || createOptimizedPicture(img.src, img.alt, eager, breakpoints);
+    const picture = authored || createResponsivePicture(img.getAttribute('src'), img.alt, {
+      sizes, width: Number(width), height: Number(height),
+    });
     const newImg = picture.querySelector('img');
     newImg.width = Number(width);
     newImg.height = Number(height);
