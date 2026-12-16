@@ -6,6 +6,7 @@ Byteline is a technology news site built on AEM Edge Delivery Services, with con
 
 - Repository (public): https://github.com/clamunguia/Byteline
 - Content: https://da.live/#/clamunguia/byteline
+- Started from `adobe/aem-boilerplate` commit [`22e581f009dc264dd8eb76a2873a46834de8a1d1`](https://github.com/adobe/aem-boilerplate/commit/22e581f009dc264dd8eb76a2873a46834de8a1d1) (see [Setup](#setup))
 
 | Page | Preview | Live |
 | --- | --- | --- |
@@ -31,6 +32,17 @@ Every SEO audit passes except "Page is blocked from indexing", which on its own 
 - Vanilla JavaScript and CSS only: no frameworks, no build step, no runtime libraries (`package.json` has dev dependencies for linting only).
 - Built from the two reference mockups (landing page and article page) only; tablet and phone layouts are my own.
 - Images are free-to-use photos from Wikimedia Commons or generated for the project, credited below.
+
+### Where to find each part of this README
+
+| Topic | Section |
+| --- | --- |
+| Live and preview URLs, boilerplate commit | [Hand-in](#hand-in), [Setup](#setup) |
+| How templates are loaded | [Templates](#templates), [Article template](#article-template) |
+| How the index and search work | [Search](#search) |
+| AI usage log | [AI usage log](#ai-usage-log) |
+| Image sources and licences | [Images and credits](#images-and-credits), [Article photos](#article-photos) |
+| Known issues and next steps | [Known issues](#known-issues), [With another day](#with-another-day) |
 
 ## Templates
 
@@ -126,9 +138,8 @@ The form is client-side only and sends nothing anywhere. The field has a visible
 - No third-party requests: everything (code, fonts, images, index) comes from the site's own domain. The boilerplate's placeholder consent scripts and the empty `lazy-styles.css` were removed, so no request is made for nothing.
 - Not fixed on purpose: Lighthouse suggests minifying JavaScript (about 3 KiB). That needs a build step, which this project does not use.
 - Every content image is a `<picture>` with `width` and `height` (the authored size, or the slot's default size when the source has none), and image slots have a fixed aspect ratio.
-- The header reserves its height (`--nav-height`: 100px on phones, 128px on desktop). The date in the utility bar is written by `header.js` into that reserved space, so it doesn't shift the layout.
-- Fonts: Inter and Space Grotesk, self-hosted variable `woff2` (latin subset) with `font-display: swap`. `fonts.css` loads after the first section on desktop and lazily on phones, so it never blocks rendering. Fallback faces use `size-adjust` to limit the shift when the web fonts arrive.
-- Fallback fonts are Arial resized with `size-adjust`, `ascent-override` and `descent-override` measured against Arimo (Arial-compatible metrics). The Inter values match the ones published by Next.js.
+- The header reserves its exact height (`--nav-height`: 101 px on phones, 129 px on desktop; 66 / 88 px on articles, which have no utility bar). The date in the utility bar is written by `header.js` into that reserved space, so it doesn't shift the layout.
+- Fonts: Inter and Space Grotesk, self-hosted variable `woff2` (latin subset) with `font-display: swap`. `fonts.css` loads after the first section on desktop and lazily on phones, so it never blocks rendering. The fallback faces are Arial resized with `size-adjust`, `ascent-override` and `descent-override`, measured against Arimo (Arial-compatible metrics), so the swap barely moves text. The Inter values match the ones published by Next.js.
 - Measured in the local preview: cumulative layout shift under 0.04 on the landing page and all three articles, at 1280, 768 and 390 px.
 
 ## Responsive layouts
@@ -179,6 +190,16 @@ Photos are cropped to their slot (16:9 lead, 4:3 cards), resized to 1600 or 1200
 | `smartphone-screen-wide.jpg`, `keyboard-abstract-wide.jpg` | Article heroes and inline images | Wide crops of the two photos above | as above | as above |
 | `avatar-daniel-okafor.jpg`, `avatar-priya-raman.jpg`, `avatar-marcus-webb.jpg`, `avatar-lena-hoffmann.jpg` | Author photos | Generated for this project (initials on a gradient) | Byteline | Free to use |
 
+### Article photos
+
+| Article | Hero | Inline image |
+| --- | --- | --- |
+| The chip race… (`/articles/chip-race-power-budgets`) | Silicon wafer, Rob Bulmahn, CC BY 2.0 | Server racks, Carl Lender, CC BY 2.0 |
+| Ransomware crews… (`/articles/ransomware-backups-hospitals`) | Server racks, Carl Lender, CC BY 2.0 | Laptop keyboard, Martin Vorel, CC BY-SA 4.0 |
+| Phone makers… (`/articles/seven-years-of-updates`) | Smartphone screen, Skitterphoto, CC0 | Silicon wafer, Rob Bulmahn, CC BY 2.0 |
+
+Every caption ends with "Credit: author, licence, via Wikimedia Commons". The "Keep reading" cards reuse the same photos. The favicon ("Bt" on the rust accent) was redrawn from a design supplied for the project.
+
 Authors, columnists and people quoted in the sample copy are fictional, so their pictures are illustrated avatars, not photos of real people. The CC BY and CC BY-SA licences require credit: this table gives it, and every article image caption carries the credit too.
 
 ## Articles
@@ -189,11 +210,11 @@ Authors, columnists and people quoted in the sample copy are fictional, so their
 | `/articles/ransomware-backups-hospitals` | Security · Investigation | Marcus Webb | Cybersecurity, Healthcare, Data centers |
 | `/articles/seven-years-of-updates` | Hardware · Explainer | Lena Hoffmann | Mobile, Policy, Semiconductors |
 
-Each one has over 400 words, a hero image with alt text and a credited caption, a pull quote, an inline image, a takeaways box and complete metadata. "Data centers" and "Semiconductors" are each shared by two articles, so search has something to find. The text was drafted for this project and edited for clarity; the people quoted are fictional.
+Each one has over 400 words, a hero image with alt text and a credited caption, a pull quote, an inline image, a takeaways box and complete metadata. "Data centers" and "Semiconductors" are each shared by two articles, so search has something to find. The text was drafted with an AI assistant and edited (see the AI usage log); the people quoted are fictional.
 
 ## Content
 
-All content (pages, nav, footer, sidebar fragment, library documents and sheets) lives in da.live at `clamunguia/byteline` and is edited there; this repository holds only code. The sample text was drafted for the project and edited by hand.
+All content (pages, nav, footer, sidebar fragment, library documents and sheets) lives in da.live at `clamunguia/byteline` and is edited there; this repository holds only code. The sample text was drafted with an AI assistant and then reviewed and edited.
 
 ## Setup
 
@@ -214,3 +235,49 @@ npx -y @adobe/aem-cli up   # local code, content from the preview (main--bytelin
 ```
 
 `aem up` opens http://localhost:3000. Code (blocks, scripts, styles, templates) is served from the working copy, and content is fetched from the preview, so code changes can be checked against the real authored pages before pushing.
+
+## AI usage log
+
+**Tools.** An AI coding assistant (Claude, in the AEM Coder workspace) wrote most of the code, drafted the sample copy, sourced the images and ran the checks: Playwright for browser testing, Lighthouse and PageSpeed Insights for performance, the GitHub and Wikimedia Commons APIs, and the aem.live and da.live documentation. I reviewed each step, decided what to keep and asked for changes. Linting is ESLint and Stylelint from the boilerplate.
+
+**Accepted**
+- The block structure and content models (`lead-story`, `story-list`, `cards`, `topics`, `newsletter`, `quote`, `takeaways`, `search`), after checking that every text, link and image stays editable in da.live.
+- The template loader in `scripts/scripts.js` and the metadata-driven article template.
+- The client-side search: one cached index fetch, accent- and case-insensitive substring matching with per-field weights. Author and category were added later at my request.
+- Sample articles and headlines, after editing them and making sure people quoted are clearly fictional.
+
+**Rejected or rewritten, and why**
+- *Mockup accent for small text:* `#C2410C` failed WCAG AA on the beige panel (4.23:1), so the accent became `#B53A0A`.
+- *Fallback font metrics:* the first `size-adjust` values were guesses, and a first measurement used DejaVu Sans (the test browser has no Arial), which gave wrong numbers. They were re-measured against Arimo, which has Arial's metrics.
+- *Container query for the sidebar Most read list:* it would also have shrunk the landing page's large numbers on phones, so the smaller sizes moved into `article.css`, scoped to the sidebar.
+- *Opinion panel as its own block:* replaced by the `lead-story (opinion)` variant (same content, different look).
+- *Icon keys in the da.live library:* the docs were ambiguous. Reading the da.live source showed the key is wrapped in `:…:` automatically, so the keys are plain names.
+- *Bugs the checks caught and that were fixed:* a `height: 100%` that stretched the opinion panel to the screen height, a margin collapse that moved `<main>` 48 px on article load (CLS), tags read from `tags` while Edge Delivery publishes them as `article:tag`, and the LCP image being downloaded twice.
+- *Content import script:* an AI-generated importer built the first content from a hand-written copy of the mockup. It was removed from the repo because it couldn't run without those working files; the content now lives only in da.live.
+- *Favicon:* drawing on a canvas fell back to a serif font, and Space Grotesk's "B" has serifs the supplied design didn't have. The final icon uses Inter.
+- *Dead code:* the boilerplate's unused `hero`, `columns` and `widget` blocks, placeholder consent scripts and empty `lazy-styles.css` were removed.
+
+**Checked by hand, not taken on trust:** contrast ratios, the keyboard paths (newsletter, article buttons, search), CLS and LCP at three widths, the live index contents, and that no third-party request is made.
+
+## Known issues
+
+- **SEO is 69 on the test hosts.** Edge Delivery sends `noindex` on `*.aem.page` and `*.aem.live`. It needs a production domain, not a code change.
+- **Many links go nowhere yet.** Navigation sections (`/ai`, `/security`…), the breadcrumb section links, footer pages, topic pills and the Latest / Most read items other than the three articles have no pages, so they return 404.
+- **Search is simple.** It matches substrings, so a short word such as "ai" also matches inside longer words. There is no typo tolerance, and the article body isn't indexed.
+- **The newsletter form sends nothing:** it validates and confirms only, by design.
+- **Bookmarks are per browser** (`localStorage`); there is no page that lists them.
+- **The lead photo is heavy.** The silicon wafer is very detailed, and PageSpeed still suggests about 45 KiB of savings.
+- **JavaScript isn't minified** (about 3 KiB), because there is no build step.
+- **The utility-bar date** uses the reader's own clock and US English formatting.
+- **Only linting is automated;** the browser checks were run by hand.
+
+## With another day
+
+1. **Section pages** (`/ai`, `/security`…) built from the query index with a `section` template, which fixes the 404s in the navigation, breadcrumb and footer.
+2. **Search:** match from the start of words, add filters by section and tag, show a body snippet, and add a `sitemap.xml`.
+3. **Unit tests** with `node:test` (no dependencies) for search normalising, highlighting and ranking, the reading time and the date formatting.
+4. **Newsletter:** send sign-ups to a real list (for example a da.live sheet through a small form service), with consent handling.
+5. **Author pages** and a "Saved articles" page for bookmarks.
+6. **Images:** art-directed crops per breakpoint and a lighter lead photo.
+7. **Monitoring:** use Edge Delivery's RUM data to track Core Web Vitals from real readers.
+
