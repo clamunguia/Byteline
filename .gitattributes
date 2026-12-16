@@ -1,0 +1,14 @@
+# Keep LF line endings on every operating system (ESLint enforces 'unix' linebreaks).
+* text=auto eol=lf
+
+# Binary files: never touch them.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.xlsx binary
