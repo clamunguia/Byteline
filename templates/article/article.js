@@ -1,5 +1,6 @@
 import {
   buildBlock,
+  createOptimizedPicture,
   decorateBlock,
   decorateIcons,
   getMetadata,
@@ -206,14 +207,20 @@ function buildActions(title) {
   return actions;
 }
 
+/** A small round author photo as an optimized <picture>, sized for its slot. */
+function authorPicture(src, className, size) {
+  const picture = createOptimizedPicture(src, '', false, [{ width: String(size * 2) }]);
+  const img = picture.querySelector('img');
+  img.className = className;
+  img.width = size;
+  img.height = size;
+  return picture;
+}
+
 function buildByline({
   author, authorImage, date, minutes, title,
 }) {
-  const photo = authorImage
-    ? el('img', {
-      className: 'article-byline-photo', src: authorImage, alt: '', width: 96, height: 96, loading: 'lazy',
-    })
-    : null;
+  const photo = authorImage ? authorPicture(authorImage, 'article-byline-photo', 44) : null;
   const meta = el('p', { className: 'article-byline-meta' });
   const dateEl = formatDate(date);
   if (dateEl) meta.append(dateEl, el('span', { 'aria-hidden': 'true' }, ' · '));
@@ -233,9 +240,7 @@ function buildAuthorBox({ author, authorImage, bio }) {
   return el(
     'section',
     { className: 'article-author', 'aria-labelledby': id },
-    authorImage ? el('img', {
-      className: 'article-author-photo', src: authorImage, alt: '', width: 160, height: 160, loading: 'lazy',
-    }) : null,
+    authorImage ? authorPicture(authorImage, 'article-author-photo', 80) : null,
     el(
       'div',
       { className: 'article-author-text' },

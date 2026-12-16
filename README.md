@@ -121,7 +121,10 @@ The form is client-side only and sends nothing anywhere. The field has a visible
 
 ## Performance and layout stability
 
-- **LCP element:** the lead story image (`lead-story` block). It is loaded `eager` with `fetchpriority="high"`; every other image is lazy.
+- **LCP element:** the lead story image (`lead-story` block) on the landing page, the hero on articles. `loadEager()` marks the first image of the page `eager` with `fetchpriority="high"` before any block loads, so its download starts immediately, and the block reuses that authored `<picture>` instead of building a new one (no second download). Every other image is lazy.
+- Image sizes follow their slot: compact story-card thumbnails on phones request a 320 px rendition, and author photos are `<picture>` elements at twice their displayed size.
+- No third-party requests: everything (code, fonts, images, index) comes from the site's own domain. The boilerplate's placeholder consent scripts and the empty `lazy-styles.css` were removed, so no request is made for nothing.
+- Not fixed on purpose: Lighthouse suggests minifying JavaScript (about 3 KiB). That needs a build step, which this project does not use.
 - Every content image is a `<picture>` with `width` and `height` (the authored size, or the slot's default size when the source has none), and image slots have a fixed aspect ratio.
 - The header reserves its height (`--nav-height`: 100px on phones, 128px on desktop). The date in the utility bar is written by `header.js` into that reserved space, so it doesn't shift the layout.
 - Fonts: Inter and Space Grotesk, self-hosted variable `woff2` (latin subset) with `font-display: swap`. `fonts.css` loads after the first section on desktop and lazily on phones, so it never blocks rendering. Fallback faces use `size-adjust` to limit the shift when the web fonts arrive.
@@ -135,6 +138,13 @@ The form is client-side only and sends nothing anywhere. The field has a visible
 | Phones (< 600 px) | Lead image edge to edge, Latest below it; topic pills scroll sideways in one row; first Top story full width, the other two as compact rows with a thumbnail; newsletter field and button stacked; Most read, then the opinion panel |
 | Tablets (600–899 px) | Lead story full width, Latest in two columns below it; topic pills wrap; first Top story side by side (image and text), the other two in two columns; Most read above the opinion panel |
 | Desktop (≥ 900 px) | As in the mockup: lead story beside Latest, three story cards, Most read beside the opinion panel |
+
+## Accessibility checks
+
+- Contrast: WCAG AA everywhere (see below); Lighthouse's contrast audit passes on both templates.
+- Focus: every link, button and field shows a visible focus ring (`:focus-visible`), checked by tabbing through the landing page, an article and search.
+- Alt text: every content image has descriptive alt text; decorative images next to a name or title (author photos, search thumbnails, icons inside labelled buttons) use `alt=""`.
+- Touch targets: every link and button is at least 24 × 24 px (WCAG 2.2, 2.5.8), including the utility bar, breadcrumb, "View all"/"See more" and footer links; buttons and pills are 44 px.
 
 ## Colour and contrast
 
@@ -154,7 +164,7 @@ SVG icons live in `/icons/` (search, share, link, bookmark, arrow-right, menu). 
 | Icon files | `/library/icons/*.svg` |
 | Project configuration | `library` tab: Blocks, Templates and Icons rows (title, path, format) |
 
-The library documents are generated from the same source as the landing page (`migration-work/scripts/build-library-sources.mjs`), so the examples always match the real page. 
+The library documents reuse the real blocks from the landing page and the first article, so the examples match what readers see.
 
 ## Images and credits
 
@@ -181,9 +191,9 @@ Authors, columnists and people quoted in the sample copy are fictional, so their
 
 Each one has over 400 words, a hero image with alt text and a credited caption, a pull quote, an inline image, a takeaways box and complete metadata. "Data centers" and "Semiconductors" are each shared by two articles, so search has something to find. The text was drafted for this project and edited for clarity; the people quoted are fictional.
 
-## Content import
+## Content
 
-Sample content is produced by the import script `tools/importer/import-homepage.js` from the design source in `migration-work/design-source/`, so it can be regenerated at any time.
+All content (pages, nav, footer, sidebar fragment, library documents and sheets) lives in da.live at `clamunguia/byteline` and is edited there; this repository holds only code. The sample text was drafted for the project and edited by hand.
 
 ## Setup
 

@@ -61,11 +61,17 @@ export function buildMedia(cell, {
   if (img) {
     const width = img.getAttribute('width') || size[0];
     const height = img.getAttribute('height') || size[1];
-    const picture = createOptimizedPicture(img.src, img.alt, eager, breakpoints);
+    // The LCP image keeps its authored <picture>: the browser has already started
+    // downloading it (see loadEager), so building a new one would fetch it twice.
+    const authored = eager ? img.closest('picture') : null;
+    const picture = authored || createOptimizedPicture(img.src, img.alt, eager, breakpoints);
     const newImg = picture.querySelector('img');
     newImg.width = Number(width);
     newImg.height = Number(height);
-    if (eager) newImg.fetchPriority = 'high';
+    if (eager) {
+      newImg.loading = 'eager';
+      newImg.fetchPriority = 'high';
+    }
     media.append(picture);
   } else {
     media.classList.add('media-placeholder');

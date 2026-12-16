@@ -339,6 +339,10 @@ a.brand-logo:any-link {
 }
 
 .more-link:any-link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 24px;
+  min-height: 24px; /* WCAG 2.2 target size */
   color: var(--accent-color);
   font-size: var(--body-font-size-xs);
   font-weight: 700;
@@ -368,12 +372,4 @@ main > .section > div {
 
 main > .section:first-of-type {
   margin-top: 0;
-}
-
-/* section metadata */
-main .section.light,
-main .section.highlight {
-  background-color: var(--light-color);
-  margin: 0;
-  padding: 40px 0;
 }

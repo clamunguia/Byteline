@@ -49,6 +49,10 @@ body.landing main > .section.stories .default-content-wrapper p {
 }
 
 body.landing main > .section.stories .default-content-wrapper a:any-link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 24px;
+  min-height: 24px; /* WCAG 2.2 target size */
   color: var(--accent-color);
   font-size: var(--body-font-size-xs);
   font-weight: 700;

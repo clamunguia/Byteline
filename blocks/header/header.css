@@ -45,6 +45,10 @@ header .nav-utility-links li + li::before {
 }
 
 header .nav-utility-links a:any-link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 24px;
+  min-height: 24px; /* WCAG 2.2 target size */
   color: var(--muted-color);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -235,8 +239,10 @@ header nav .nav-tools a.button:any-link {
   }
 
   header nav .nav-sections li a:any-link {
+    min-width: 24px; /* WCAG 2.2 target size ("AI" is narrow) */
     padding: 4px 0;
     border-bottom: 0;
+    text-align: center;
     font-size: 15px;
     font-weight: 500;
   }

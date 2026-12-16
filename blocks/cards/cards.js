@@ -9,11 +9,19 @@ import { buildMedia, decorateStoryText, isMediaCell } from '../../scripts/story-
 export default function decorate(block) {
   const ul = document.createElement('ul');
   ul.className = 'cards-list';
-  [...block.children].forEach((row) => {
+  const stories = block.classList.contains('stories');
+  // stories: on phones, every card after the first is a compact row with a 116 px thumbnail
+  const compact = [{ media: '(min-width: 600px)', width: '750' }, { width: '320' }];
+  [...block.children].forEach((row, index) => {
     const li = document.createElement('li');
     const cells = [...row.children];
     const mediaCell = cells.length > 1 && isMediaCell(cells[0]) ? cells[0] : null;
-    if (mediaCell) li.append(buildMedia(mediaCell, { className: 'cards-card-image' }));
+    if (mediaCell) {
+      li.append(buildMedia(mediaCell, {
+        className: 'cards-card-image',
+        ...(stories && index > 0 ? { breakpoints: compact } : {}),
+      }));
+    }
 
     const body = document.createElement('div');
     body.className = 'cards-card-body';
