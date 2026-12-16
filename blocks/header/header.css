@@ -163,7 +163,8 @@ header nav .nav-sections li a:any-link {
   font-weight: 500;
 }
 
-header nav .nav-sections a[aria-current='page'] {
+header nav .nav-sections a[aria-current='page'],
+header nav .nav-sections a.is-current-section {
   color: var(--accent-color);
 }
 
@@ -244,6 +245,13 @@ header nav .nav-tools a.button:any-link {
   header nav .nav-sections a[aria-current='page'] {
     color: var(--accent-color);
     text-decoration: none;
+  }
+
+  /* the section of the article being read (set by the article template) */
+  header nav .nav-sections li a.is-current-section {
+    color: var(--text-color);
+    text-decoration: underline 2px var(--accent-color);
+    text-underline-offset: 10px;
   }
 
   header nav .nav-tools {

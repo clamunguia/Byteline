@@ -14,6 +14,7 @@ A page picks its template with the `Template` metadata field. `loadTemplate()` i
 | Template | Files | What it does |
 | --- | --- | --- |
 | `landing` | `templates/landing/landing.css`, `templates/landing/landing.js` | Front-page section layouts (lead story beside Latest, Top stories header row, Most read beside Opinion), plus named regions for screen readers |
+| `article` | `templates/article/article.css`, `templates/article/article.js` | Article header, hero, body + sidebar layout, tags, author box and the highlighted navigation link, all built from metadata (see below) |
 
 Section layouts are chosen with `Section Metadata` → `Style`: `lead`, `stories`, `split`. The boilerplate's `aem.js` in this repository doesn't process section metadata, so `decorateSectionMetadata()` in `scripts/scripts.js` does it.
 
@@ -26,6 +27,8 @@ Section layouts are chosen with `Section Metadata` → `Style`: `lead`, `stories
 | `cards` | `stories` | image \| kicker, headline, byline (one row per card) |
 | `topics` | — | a label without a link, then one link per pill |
 | `newsletter` | default (dark band), `card` | heading + sentence \| label, placeholder, button link; optional rows `Confirmation`, `Required message`, `Invalid message` |
+| `quote` | — | the quotation, then (optional) the attribution "Name, title or company". Based on the Block Collection quote block |
+| `takeaways` | — | the title ("Key takeaways"), then a bulleted list |
 
 Every text, link and image comes from the document, so authors can change all of it in da.live.
 
@@ -38,6 +41,38 @@ The opinion panel has exactly the same content as a lead story: one image, a kic
 
 A separate block would only be worth it if the opinion panel needed content of its own, such as a columnist bio or several articles.
 
+## Article template
+
+An article is a normal document with `Template: article`. The author writes the headline (h1), the hero image with an italic caption line ("… Credit: …"), and the body: paragraphs, h2/h3 headings, `Quote`, inline images with italic captions and `Takeaways`. A final section with the style `related` holds "Keep reading" (`Cards (stories)`). Everything else comes from metadata, and `article.js` builds it before the page is shown:
+
+| Built by the template | From |
+| --- | --- |
+| Breadcrumb "Home / Section / Category" | `section` (links to `/<section>`), `category` |
+| Kicker "Section · Category" | `section`, `category` |
+| Standfirst | `description` |
+| Byline: name, photo, date, reading time | `author`, `author-image`, `publication-date` (formatted as "December 15, 2026"); reading time = words in the article body ÷ 200, rounded up |
+| Share, copy link and bookmark buttons | — (see below) |
+| Topic pills | `tags` (comma-separated; Edge Delivery publishes them as `article:tag`). Each pill links to `/search?q=<tag>` |
+| Author box (photo, name, bio, "More from this author") | `author`, `author-image`, `author-bio` |
+| Highlighted navigation link | `section`, matched to the header link with the same name or path |
+| Sidebar | the fragment in `sidebar` metadata, by default `/fragments/article-sidebar` (newsletter card + Most read), so it is authored once for all articles |
+
+The hero image is loaded eagerly with high priority (the LCP element on articles); other images are lazy and keep fixed aspect ratios, so nothing shifts. Article pages hide the header's utility bar, as in the article mockup, and reserve the smaller header height.
+
+**Buttons.** Real `<button>`s with accessible names ("Share this article", "Copy link", "Bookmark this article"), 44 × 44 px, usable with Tab, Enter and Space. Share uses the Web Share API where the browser has it and copies the link otherwise. Copy link uses the Clipboard API. Bookmark toggles `aria-pressed` and remembers the state in `localStorage`. Confirmations ("Link copied", "Saved to your bookmarks") appear in a `role="status"` bubble that is absolutely positioned, so it causes no layout shift.
+
+**Readable layout.** Body text is 17–18 px with a line height of 1.7 and a measure of `58ch`, about 64–68 characters per line (measured in the preview). Headlines and the pull quote use `text-wrap: balance`, body text `text-wrap: pretty`. The sidebar sits beside the body from 900 px up and moves below it on tablets and phones.
+
+### Reusing Part 1 blocks on articles
+
+| Block | Where | What had to change |
+| --- | --- | --- |
+| `newsletter` | dark band (landing), `card` (article sidebar) | Added the `card` variant: the full-width band trick (`box-shadow` + `clip-path`) is switched off, the form stacks, and the sizes are smaller. Field IDs are generated per instance, so two forms on one page never clash, and the heading level is taken from the document (h2 in both places). |
+| `story-list (most-read)` | landing column, article sidebar | No block change: the header row and "View all" link were already optional. The smaller numbers and headlines for the narrow sidebar are set by `article.css` (`body.article .article-sidebar …`), so the landing keeps its large rust numbers on every screen size. |
+| `cards (stories)` | Top stories, Keep reading | The bylines were already optional, so "Keep reading" cards show only a kicker and a headline. |
+| `topics` | Browse topics, article tags | Added the `tags` variant (smaller pills that always wrap). The article template builds the block from the `tags` metadata, with the same code path as an authored block. |
+| `header` | all pages | Added the style for the highlighted section link; the article template sets it once the header has loaded. |
+
 ### Newsletter form
 
 The form is client-side only and sends nothing anywhere. The field has a visible label and is `required`, `type="email"`, with a pattern that also requires a dot in the domain. Errors are shown in a `aria-live="polite"` message tied to the field with `aria-describedby`, and the field gets `aria-invalid`. When the address is valid, the form is replaced by the confirmation message in a `role="status"` region, which then receives focus. All messages can be edited in the document.
@@ -48,7 +83,8 @@ The form is client-side only and sends nothing anywhere. The field has a visible
 - Every content image is a `<picture>` with `width` and `height` (the authored size, or the slot's default size when the source has none), and image slots have a fixed aspect ratio.
 - The header reserves its height (`--nav-height`: 100px on phones, 128px on desktop). The date in the utility bar is written by `header.js` into that reserved space, so it doesn't shift the layout.
 - Fonts: Inter and Space Grotesk, self-hosted variable `woff2` (latin subset) with `font-display: swap`. `fonts.css` loads after the first section on desktop and lazily on phones, so it never blocks rendering. Fallback faces use `size-adjust` to limit the shift when the web fonts arrive.
-- Measured in the local preview: cumulative layout shift 0.008 at 1280 px, 0.004 at 768 px and 0.003 at 390 px.
+- Fallback fonts are Arial resized with `size-adjust`, `ascent-override` and `descent-override` measured against Arimo (Arial-compatible metrics). The Inter values match the ones published by Next.js.
+- Measured in the local preview: cumulative layout shift under 0.04 on the landing page and all three articles, at 1280, 768 and 390 px.
 
 ## Responsive layouts
 
@@ -70,13 +106,13 @@ SVG icons live in `/icons/` (search, share, link, bookmark, arrow-right, menu). 
 
 | Item | Location in da.live |
 | --- | --- |
-| Block documents | `/library/blocks/lead-story`, `story-list`, `cards`, `topics`, `newsletter` (each variant with a `library-metadata` description) |
-| Template documents | `/library/templates/landing` |
+| Block documents | `/library/blocks/lead-story`, `story-list`, `cards`, `topics`, `newsletter`, `quote`, `takeaways` (each variant with a `library-metadata` description) |
+| Template documents | `/library/templates/landing`, `/library/templates/article` |
 | Sheets | `/library/blocks` (name, path), `/library/templates` (key, value), `/library/icons` (key, value, icon) |
 | Icon files | `/library/icons/*.svg` |
 | Project configuration | `library` tab: Blocks, Templates and Icons rows (title, path, format) |
 
-The library documents are generated from the same source as the landing page (`migration-work/scripts/build-library-sources.mjs`), so the examples always match the real page. The quote, takeaways and search blocks and the article template will be added to the library together with those features.
+The library documents are generated from the same source as the landing page (`migration-work/scripts/build-library-sources.mjs`), so the examples always match the real page. The search block will be added to the library together with the search page.
 
 ## Images and credits
 
@@ -88,9 +124,20 @@ Photos are cropped to their slot (16:9 lead, 4:3 cards), resized to 1600 or 1200
 | `security-datacenter-racks.jpg`, `datacenter-racks-wide.jpg` | Security story, article hero | [Wikimedia Commons: Datacenter Server Racks](https://commons.wikimedia.org/wiki/File:Datacenter_Server_Racks_(22370909788).jpg) | Carl Lender | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized |
 | `hardware-smartphone-screen.jpg` | Hardware story | [Wikimedia Commons: Smartphone display screen](https://commons.wikimedia.org/wiki/File:Smartphone_display_screen.jpg) | Skitterphoto | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (no credit required) |
 | `software-keyboard-abstract.jpg` | Software story | [Wikimedia Commons: Laptop keyboard abstraction](https://commons.wikimedia.org/wiki/File:Laptop_keyboard_abstraction.jpg) | Martin Vorel | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped and resized; the adapted image is shared under the same licence |
-| `avatar-daniel-okafor.jpg`, `avatar-priya-raman.jpg` | Author photos | Generated for this project (initials on a gradient) | Byteline | Free to use |
+| `smartphone-screen-wide.jpg`, `keyboard-abstract-wide.jpg` | Article heroes and inline images | Wide crops of the two photos above | as above | as above |
+| `avatar-daniel-okafor.jpg`, `avatar-priya-raman.jpg`, `avatar-marcus-webb.jpg`, `avatar-lena-hoffmann.jpg` | Author photos | Generated for this project (initials on a gradient) | Byteline | Free to use |
 
-Authors and columnists named in the sample copy are fictional, so their pictures are illustrated avatars, not photos of real people. The CC BY and CC BY-SA licences require credit: this table gives it, and a site credits page or photo captions should carry it too once the site goes public.
+Authors, columnists and people quoted in the sample copy are fictional, so their pictures are illustrated avatars, not photos of real people. The CC BY and CC BY-SA licences require credit: this table gives it, and every article image caption carries the credit too.
+
+## Articles
+
+| Page | Section · Category | Author | Tags |
+| --- | --- | --- | --- |
+| `/articles/chip-race-power-budgets` | AI · Analysis | Priya Raman | Semiconductors, Data centers, Energy |
+| `/articles/ransomware-backups-hospitals` | Security · Investigation | Marcus Webb | Cybersecurity, Healthcare, Data centers |
+| `/articles/seven-years-of-updates` | Hardware · Explainer | Lena Hoffmann | Mobile, Policy, Semiconductors |
+
+Each one has over 400 words, a hero image with alt text and a credited caption, a pull quote, an inline image, a takeaways box and complete metadata. "Data centers" and "Semiconductors" are each shared by two articles, so search has something to find. The text was drafted for this project and edited for clarity; the people quoted are fictional.
 
 ## Content import
 

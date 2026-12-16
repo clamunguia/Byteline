@@ -1,0 +1,34 @@
+.takeaways .takeaways-box {
+  padding: 20px 24px 24px;
+  border: 1.5px solid var(--text-color);
+  border-radius: 4px;
+}
+
+.takeaways .takeaways-title {
+  margin: 0 0 12px;
+  font-size: var(--heading-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.takeaways .takeaways-list {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.takeaways .takeaways-list li {
+  margin-top: 8px;
+  font-size: var(--body-font-size-m);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.takeaways .takeaways-list li::marker {
+  color: var(--accent-color);
+}
+
+@media (width >= 600px) {
+  .takeaways .takeaways-box {
+    padding: 24px 28px 28px;
+  }
+}

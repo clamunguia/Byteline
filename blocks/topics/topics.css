@@ -72,3 +72,17 @@
     gap: 16px;
   }
 }
+
+/* tags: smaller pills that wrap (article topic tags) */
+.topics.tags .topics-list {
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.topics.tags a.topics-pill:any-link {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: var(--body-font-size-xs);
+}

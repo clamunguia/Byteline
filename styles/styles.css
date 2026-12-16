@@ -51,20 +51,27 @@
   --content-padding: 20px;
 
   /* nav height: utility bar + main bar + border */
-  --nav-height: 100px;
+  --nav-height: 101px;
 }
 
-/* fallback fonts */
+/* fallback fonts: Arial (or a metric-compatible font) resized to the web fonts' metrics,
+   measured against Arimo, so the swap to the web fonts barely moves any text */
 @font-face {
   font-family: inter-fallback;
-  size-adjust: 107%;
-  src: local('Arial');
+  src: local('Arial'), local('Liberation Sans'), local('Arimo');
+  size-adjust: 107.56%;
+  ascent-override: 90.18%;
+  descent-override: 22.31%;
+  line-gap-override: 0%;
 }
 
 @font-face {
   font-family: space-grotesk-fallback;
-  size-adjust: 104%;
-  src: local('Arial');
+  src: local('Arial'), local('Liberation Sans'), local('Arimo');
+  size-adjust: 105.28%;
+  ascent-override: 93.08%;
+  descent-override: 27.54%;
+  line-gap-override: 0%;
 }
 
 @media (width >= 600px) {
@@ -82,7 +89,7 @@
     --heading-font-size-s: 22px;
     --heading-font-size-xs: 18px;
     --content-padding: 48px;
-    --nav-height: 128px;
+    --nav-height: 129px;
   }
 }
 

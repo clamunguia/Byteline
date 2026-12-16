@@ -67,7 +67,17 @@ function buildMetadata(document) {
   if (description) rows.push(['Description', description]);
   document.querySelectorAll('meta[name^="eds:"]').forEach((meta) => {
     const key = meta.getAttribute('name').slice(4);
-    rows.push([key.charAt(0).toUpperCase() + key.slice(1), meta.getAttribute('content')]);
+    const label = key.charAt(0).toUpperCase() + key.slice(1);
+    const content = meta.getAttribute('content');
+    // image fields (image, author-image) are real images, so Edge Delivery publishes them
+    if (/(^|-)image$/.test(key)) {
+      const img = document.createElement('img');
+      img.src = content;
+      img.alt = meta.dataset.alt || '';
+      rows.push([label, img]);
+    } else {
+      rows.push([label, content]);
+    }
   });
   return rows.length ? table(document, 'Metadata', rows) : null;
 }
@@ -75,7 +85,8 @@ function buildMetadata(document) {
 export default {
   transform: ({ document, url }) => {
     const main = buildDocument(document, document.querySelector('main'));
-    const metadata = buildMetadata(document);
+    // fragments (<body data-fragment>) have no page metadata
+    const metadata = document.body.hasAttribute('data-fragment') ? null : buildMetadata(document);
     if (metadata) main.append(metadata);
 
     const { pathname } = new URL(url);
