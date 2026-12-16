@@ -29,6 +29,7 @@ Section layouts are chosen with `Section Metadata` → `Style`: `lead`, `stories
 | `newsletter` | default (dark band), `card` | heading + sentence \| label, placeholder, button link; optional rows `Confirmation`, `Required message`, `Invalid message` |
 | `quote` | — | the quotation, then (optional) the attribution "Name, title or company". Based on the Block Collection quote block |
 | `takeaways` | — | the title ("Key takeaways"), then a bulleted list |
+| `search` | — | optional key \| value rows: `Label`, `Placeholder`, `Index`, `Empty message` (`{query}` is replaced), `Empty hint`, `Error message` |
 
 Every text, link and image comes from the document, so authors can change all of it in da.live.
 
@@ -73,7 +74,23 @@ The hero image is loaded eagerly with high priority (the LCP element on articles
 | `topics` | Browse topics, article tags | Added the `tags` variant (smaller pills that always wrap). The article template builds the block from the `tags` metadata, with the same code path as an authored block. |
 | `header` | all pages | Added the style for the highlighted section link; the article template sets it once the header has loaded. |
 
-### Newsletter form
+### Search
+
+**Index.** The query index is set in the site configuration (this project does not use `helix-query.yaml`). The definition is kept in `tools/index/query.yaml` and applied with `POST https://admin.hlx.page/config/clamunguia/sites/byteline/content/query.yaml`. It indexes `/articles/**` into `/query-index.json` with `title`, `description`, `image`, `author`, `publicationDate`, `section`, `category`, `tags` (an array, from the `article:tag` meta tags), `template` and `lastModified`. Pages are added when they are published.
+
+**Block.** `blocks/search` uses no external library and loads only on pages that contain it, so it adds nothing to other pages.
+- The index is fetched once, the first time the reader focuses, points at or touches the block, or when the block comes within 200 px of the viewport, or straight away when the page opens with `?q=`. It is then kept in memory.
+- Matching runs in the browser on title, description, section and tags. Case and accents are ignored ("sécurity" finds "Security"). Every word must match, title matches rank first, then the newest articles.
+- Input is debounced by 200 ms. Matched words are highlighted with `<mark>`, shown with a tint and an underline so the highlight doesn't rely on colour alone.
+- Each result uses the story-card look: image, kicker (section · category), title link (h2 under the page's h1), description, date, and any matching tags.
+- The URL follows the search (`history.replaceState`), so `/search?q=chips` can be shared and opens with the search already run.
+- States: a spinner and "Loading articles…", an empty state ("No articles match …" with a hint), and an error state with a "Try again" button.
+
+**Accessibility.** The field has a visible `<label>`, and the form sits in a `role="search"` landmark. The number of results is announced in an `aria-live="polite"` status that is also tied to the field. Everything works with the keyboard: type, press Enter, then Tab to the results.
+
+**Header.** The round search button in the header is authored as `:search:` linking to `/search`.
+
+## Newsletter form
 
 The form is client-side only and sends nothing anywhere. The field has a visible label and is `required`, `type="email"`, with a pattern that also requires a dot in the domain. Errors are shown in a `aria-live="polite"` message tied to the field with `aria-describedby`, and the field gets `aria-invalid`. When the address is valid, the form is replaced by the confirmation message in a `role="status"` region, which then receives focus. All messages can be edited in the document.
 
@@ -106,13 +123,13 @@ SVG icons live in `/icons/` (search, share, link, bookmark, arrow-right, menu). 
 
 | Item | Location in da.live |
 | --- | --- |
-| Block documents | `/library/blocks/lead-story`, `story-list`, `cards`, `topics`, `newsletter`, `quote`, `takeaways` (each variant with a `library-metadata` description) |
+| Block documents | `/library/blocks/lead-story`, `story-list`, `cards`, `topics`, `newsletter`, `quote`, `takeaways`, `search` (each variant with a `library-metadata` description) |
 | Template documents | `/library/templates/landing`, `/library/templates/article` |
 | Sheets | `/library/blocks` (name, path), `/library/templates` (key, value), `/library/icons` (key, value, icon) |
 | Icon files | `/library/icons/*.svg` |
 | Project configuration | `library` tab: Blocks, Templates and Icons rows (title, path, format) |
 
-The library documents are generated from the same source as the landing page (`migration-work/scripts/build-library-sources.mjs`), so the examples always match the real page. The search block will be added to the library together with the search page.
+The library documents are generated from the same source as the landing page (`migration-work/scripts/build-library-sources.mjs`), so the examples always match the real page. 
 
 ## Images and credits
 
