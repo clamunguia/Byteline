@@ -10,6 +10,10 @@ import {
   loadSections,
   loadCSS,
   buildBlock,
+  getMetadata,
+  readBlockConfig,
+  toCamelCase,
+  toClassName,
 } from './aem.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
@@ -143,16 +147,96 @@ function decorateButtons(main) {
 }
 
 /**
+ * Applies section metadata blocks to their sections: "Style" values become section
+ * classes, other keys become data attributes. The metadata block is then removed.
+ * @param {Element} main The main element (after decorateSections)
+ */
+function decorateSectionMetadata(main) {
+  main.querySelectorAll(':scope > .section > div > .section-metadata').forEach((meta) => {
+    const section = meta.closest('.section');
+    const config = readBlockConfig(meta);
+    Object.entries(config).forEach(([key, value]) => {
+      if (key === 'style') {
+        String(value).split(',').map((s) => toClassName(s.trim())).filter(Boolean)
+          .forEach((style) => section.classList.add(style));
+      } else {
+        section.dataset[toCamelCase(key)] = value;
+      }
+    });
+    const wrapper = meta.parentElement;
+    meta.remove();
+    if (!wrapper.children.length) wrapper.remove();
+  });
+}
+
+/**
+ * Turns `:icon-name:` text, as authored in documents, into `<span class="icon icon-name">`
+ * so decorateIcons can render it. Published Edge Delivery pages already arrive with the
+ * spans; this covers content that still holds the raw text (e.g. the local preview).
+ * @param {Element} main The container element
+ */
+function buildIconSpans(main) {
+  const pattern = /:([a-z][a-z0-9]*(?:-[a-z0-9]+)*):/g;
+  const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    pattern.lastIndex = 0;
+    if (pattern.test(node.nodeValue) && !node.parentElement.closest('pre, code, script, style')) {
+      nodes.push(node);
+    }
+  }
+  nodes.forEach((node) => {
+    const fragment = document.createDocumentFragment();
+    let last = 0;
+    node.nodeValue.replace(pattern, (match, name, offset) => {
+      if (offset > last) fragment.append(node.nodeValue.slice(last, offset));
+      const span = document.createElement('span');
+      span.className = `icon icon-${name}`;
+      fragment.append(span);
+      last = offset + match.length;
+      return match;
+    });
+    if (last < node.nodeValue.length) fragment.append(node.nodeValue.slice(last));
+    node.replaceWith(fragment);
+  });
+}
+
+/**
  * Decorates the main element.
  * @param {Element} main The main element
  */
 // eslint-disable-next-line import/prefer-default-export
 export function decorateMain(main) {
+  buildIconSpans(main);
   decorateIcons(main);
   buildAutoBlocks(main);
   decorateSections(main);
+  decorateSectionMetadata(main);
   decorateBlocks(main);
   decorateButtons(main);
+}
+
+/**
+ * Loads the page template set in the "Template" metadata: /templates/<name>/<name>.css
+ * and /templates/<name>/<name>.js. The template's default export, if any, is called with
+ * the decorated main element before the first section is shown, so it causes no layout shift.
+ * @param {Element} main The main element
+ */
+async function loadTemplate(main) {
+  const template = toClassName(getMetadata('template'));
+  if (!template) return;
+  const base = `${window.hlx.codeBasePath}/templates/${template}/${template}`;
+  try {
+    const [mod] = await Promise.all([
+      import(`${base}.js`),
+      loadCSS(`${base}.css`),
+    ]);
+    if (mod.default) await mod.default(main);
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(`failed to load template ${template}`, error);
+  }
 }
 
 /**
@@ -165,6 +249,7 @@ async function loadEager(doc) {
   const main = doc.querySelector('main');
   if (main) {
     decorateMain(main);
+    await loadTemplate(main);
     document.body.classList.add('appear');
     await loadSection(main.querySelector('.section'), waitForFirstImage);
   }

@@ -1,0 +1,74 @@
+.topics .topics-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.topics .topics-label {
+  flex: none;
+  margin: 0;
+  color: var(--muted-color);
+  font-size: var(--body-font-size-xs);
+  font-weight: 500;
+}
+
+/* phones: one row that scrolls sideways */
+.topics .topics-list {
+  display: flex;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--content-padding));
+  padding: 2px var(--content-padding);
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-padding-inline: var(--content-padding);
+}
+
+.topics .topics-list::-webkit-scrollbar {
+  display: none;
+}
+
+.topics .topics-list li {
+  flex: none;
+}
+
+.topics a.topics-pill:any-link {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  border: 1.5px solid var(--text-color);
+  border-radius: 999px;
+  padding: 0 18px;
+  color: var(--text-color);
+  font-size: var(--body-font-size-s);
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.topics a.topics-pill:hover,
+.topics a.topics-pill:focus-visible {
+  background-color: var(--text-color);
+  color: var(--background-color);
+}
+
+@media (width >= 600px) {
+  .topics .topics-list {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}
+
+@media (width >= 900px) {
+  .topics .topics-nav {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+}

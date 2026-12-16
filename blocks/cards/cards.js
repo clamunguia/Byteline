@@ -1,17 +1,26 @@
-import { createOptimizedPicture } from '../../scripts/aem.js';
+import { buildMedia, decorateStoryText, isMediaCell } from '../../scripts/story-utils.js';
 
+/**
+ * Cards: one card per row.
+ * Row: [image | body] — the body's eyebrow, headline and byline are tagged
+ * for the "stories" variant (eyebrow before the headline, byline last).
+ * @param {Element} block
+ */
 export default function decorate(block) {
-  /* change to ul, li */
   const ul = document.createElement('ul');
+  ul.className = 'cards-list';
   [...block.children].forEach((row) => {
     const li = document.createElement('li');
-    while (row.firstElementChild) li.append(row.firstElementChild);
-    [...li.children].forEach((div) => {
-      if (div.children.length === 1 && div.querySelector('picture')) div.className = 'cards-card-image';
-      else div.className = 'cards-card-body';
-    });
+    const cells = [...row.children];
+    const mediaCell = cells.length > 1 && isMediaCell(cells[0]) ? cells[0] : null;
+    if (mediaCell) li.append(buildMedia(mediaCell, { className: 'cards-card-image' }));
+
+    const body = document.createElement('div');
+    body.className = 'cards-card-body';
+    cells.filter((c) => c !== mediaCell).forEach((c) => body.append(...c.childNodes));
+    decorateStoryText(body, 'cards-card');
+    li.append(body);
     ul.append(li);
   });
-  ul.querySelectorAll('picture > img').forEach((img) => img.closest('picture').replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }])));
   block.replaceChildren(ul);
 }

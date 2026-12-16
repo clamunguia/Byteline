@@ -20,7 +20,11 @@ import {
  */
 export async function loadFragment(path) {
   if (path && path.startsWith('/') && !path.startsWith('//')) {
-    const resp = await fetch(`${path}.plain.html`);
+    // local workspace preview serves pages under /content/: load fragments from there too
+    const isWorkspacePreview = window.location.hostname === 'localhost'
+      && window.location.pathname.startsWith('/content/');
+    const fetchPath = isWorkspacePreview && !path.startsWith('/content/') ? `/content${path}` : path;
+    const resp = await fetch(`${fetchPath}.plain.html`);
     if (resp.ok) {
       const main = document.createElement('main');
       main.innerHTML = await resp.text();

@@ -1,0 +1,127 @@
+/* Landing template: front-page section layouts. Everything is scoped to body.landing. */
+
+/* lead: lead story + Latest list (stacked on phones and tablets, side by side on desktop) */
+body.landing main > .section.lead {
+  margin: 0;
+  padding: 20px 0 32px;
+  border-bottom: 1px solid var(--line-color);
+}
+
+body.landing main > .section.lead > div + div {
+  margin-top: 32px;
+}
+
+/* topics band */
+body.landing main > .section.topics-container {
+  margin: 0;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line-color);
+}
+
+/* split: Most read + opinion panel */
+body.landing main > .section.split {
+  margin: 40px 0 56px;
+}
+
+body.landing main > .section.split > div + div {
+  margin-top: 40px;
+}
+
+/* stories: title row ("Top stories" + "See more") above the cards */
+body.landing main > .section.stories {
+  margin: 40px 0;
+}
+
+body.landing main > .section.stories .default-content-wrapper {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+body.landing main > .section.stories .default-content-wrapper h2 {
+  margin: 0;
+  font-size: var(--heading-font-size-l);
+}
+
+body.landing main > .section.stories .default-content-wrapper p {
+  margin: 0;
+}
+
+body.landing main > .section.stories .default-content-wrapper a:any-link {
+  color: var(--accent-color);
+  font-size: var(--body-font-size-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+body.landing main > .section.stories .default-content-wrapper + div {
+  margin-top: 20px;
+}
+
+/* newsletter band sits flush between sections */
+body.landing main > .section.newsletter-container {
+  margin: 0;
+}
+
+@media (width >= 600px) {
+  body.landing main > .section.lead {
+    padding-top: 32px;
+  }
+
+  body.landing main > .section.topics-container {
+    padding: 18px 0;
+  }
+
+  body.landing main > .section.stories {
+    margin: 48px 0;
+  }
+
+  body.landing main > .section.stories .default-content-wrapper + div {
+    margin-top: 24px;
+  }
+}
+
+@media (width >= 900px) {
+  body.landing main > .section.lead,
+  body.landing main > .section.split {
+    display: grid;
+    box-sizing: border-box;
+    max-width: var(--content-max-width);
+    margin-inline: auto;
+    padding-inline: var(--content-padding);
+    align-items: start;
+  }
+
+  body.landing main > .section.lead > div,
+  body.landing main > .section.split > div {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  body.landing main > .section.lead > div + div,
+  body.landing main > .section.split > div + div {
+    margin-top: 0;
+  }
+
+  body.landing main > .section.lead {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 395px);
+    gap: 40px;
+    padding-top: 40px;
+    padding-bottom: 48px;
+    border-bottom: 0;
+    box-shadow: 0 1px 0 var(--line-color);
+  }
+
+  body.landing main > .section.split {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 48px;
+    margin-top: 56px;
+  }
+
+  body.landing main > .section.stories {
+    margin: 56px 0 48px;
+  }
+}

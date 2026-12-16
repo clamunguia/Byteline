@@ -1,0 +1,104 @@
+.story-list .story-list-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--text-color);
+}
+
+.story-list .story-list-title {
+  margin: 0;
+  font-size: var(--heading-font-size-m);
+  font-weight: 600;
+}
+
+.story-list .story-list-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story-list .story-list-items li {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line-color);
+}
+
+.story-list .story-list-items li:last-child {
+  border-bottom: 0;
+}
+
+.story-list .story-list-meta {
+  margin: 0 0 6px;
+  color: var(--muted-color);
+  font-size: var(--body-font-size-xxs);
+  line-height: 1.4;
+}
+
+.story-list .story-list-headline {
+  margin: 0;
+  font-size: var(--heading-font-size-xs);
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: 0;
+}
+
+.story-list .story-list-headline a:any-link {
+  color: inherit;
+}
+
+/* latest: compact side list */
+.story-list.latest .story-list-title {
+  font-size: var(--heading-font-size-xs);
+}
+
+/* most-read: numbered list with large rust numbers */
+.story-list.most-read .story-list-items {
+  counter-reset: rank;
+}
+
+.story-list.most-read .story-list-items li {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  padding: 24px 0;
+  counter-increment: rank;
+}
+
+.story-list.most-read .story-list-items li::before {
+  content: counter(rank);
+  flex: none;
+  min-width: 26px;
+  color: var(--accent-color);
+  font-family: var(--heading-font-family);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.story-list.most-read .story-list-items li:last-child {
+  border-bottom: 0;
+}
+
+.story-list.most-read .story-list-headline {
+  font-size: 19px;
+  line-height: 1.32;
+}
+
+.story-list.latest .story-list-items li:last-child {
+  padding-bottom: 0;
+}
+
+/* tablet: Latest items in two columns */
+@media (width >= 600px) and (width < 900px) {
+  .story-list.latest .story-list-items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+
+  .story-list.latest .story-list-items li:nth-last-child(-n + 2) {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+}

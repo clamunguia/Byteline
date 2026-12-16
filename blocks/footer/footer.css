@@ -1,20 +1,125 @@
 footer {
-  background-color: var(--light-color);
-  font-size: var(--body-font-size-xs);
+  border-top: 2px solid var(--text-color);
+  background-color: var(--background-color);
+  font-size: var(--body-font-size-s);
 }
 
-footer .footer > div {
+footer .footer .footer-inner {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  max-width: var(--content-max-width);
   margin: auto;
-  max-width: 1200px;
-  padding: 40px 24px 24px;
+  padding: 48px var(--content-padding) 40px;
 }
 
 footer .footer p {
   margin: 0;
 }
 
+footer .footer .default-content-wrapper {
+  margin: 0;
+  padding: 0;
+}
+
+/* brand */
+footer .footer-brand .brand-logo {
+  font-size: 24px;
+  line-height: 1;
+}
+
+footer .footer-brand p:not(:has(.brand-logo)) {
+  max-width: 300px;
+  margin-top: 16px;
+  color: var(--muted-color);
+  font-size: var(--body-font-size-xs);
+  line-height: 1.55;
+}
+
+/* link groups */
+footer .footer-links .default-content-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 0;
+}
+
+footer .footer-group {
+  box-sizing: border-box;
+  width: 120px;
+  padding-right: 16px;
+}
+
+footer .footer-group h1,
+footer .footer-group h2,
+footer .footer-group h3,
+footer .footer-group h4 {
+  margin: 0 0 14px;
+  font-family: var(--body-font-family);
+  font-size: var(--body-font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+footer .footer-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+footer .footer-group li + li {
+  margin-top: 12px;
+}
+
+footer .footer-group a:any-link {
+  color: var(--text-color);
+  font-size: var(--body-font-size-xs);
+}
+
+footer .footer-group a:hover {
+  color: var(--accent-color);
+}
+
+/* legal */
+footer .footer-legal .default-content-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--line-color);
+  color: var(--muted-color);
+  font-size: var(--body-font-size-xs);
+}
+
+footer .footer-legal ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+footer .footer-legal li::before {
+  content: '·';
+  margin: 0 8px;
+}
+
+footer .footer-legal a:any-link {
+  color: var(--muted-color);
+}
+
+footer .footer-legal a:hover {
+  color: var(--accent-color);
+}
+
 @media (width >= 900px) {
-  footer .footer > div {
-    padding: 40px 32px 24px;
+  footer .footer .footer-inner {
+    grid-template-columns: minmax(0, 0.38fr) minmax(0, 0.62fr);
+    gap: 48px 0;
+    padding-bottom: 56px;
+  }
+
+  footer .footer-legal {
+    grid-column: 1 / -1;
   }
 }
