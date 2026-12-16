@@ -99,7 +99,7 @@ The hero image is loaded eagerly with high priority (the LCP element on articles
 | `topics` | Browse topics, article tags | Added the `tags` variant (smaller pills that always wrap). The article template builds the block from the `tags` metadata, with the same code path as an authored block. |
 | `header` | all pages | Added the style for the highlighted section link; the article template sets it once the header has loaded. |
 
-### Search
+## Search
 
 **Index.** The query index is set in the site configuration (this project does not use `helix-query.yaml`). The definition is kept in `tools/index/query.yaml` and applied with `POST https://admin.hlx.page/config/clamunguia/sites/byteline/content/query.yaml`. It indexes `/articles/**` into `/query-index.json` with `title`, `description`, `image`, `author`, `publicationDate`, `section`, `category`, `tags` (an array, from the `article:tag` meta tags), `template` and `lastModified`. Pages are added when they are published.
 
@@ -185,8 +185,22 @@ Each one has over 400 words, a hero image with alt text and a credited caption, 
 
 Sample content is produced by the import script `tools/importer/import-homepage.js` from the design source in `migration-work/design-source/`, so it can be regenerated at any time.
 
-## Local development
+## Setup
 
-1. Install the [AEM CLI](https://github.com/adobe/helix-cli): `npm install -g @adobe/aem-cli`
-1. Start the AEM proxy: `aem up` (opens `http://localhost:3000`)
-1. Lint: `npm run lint`
+| Step | How it was done |
+| --- | --- |
+| Repository | Created from the **adobe/aem-boilerplate** template with GitHub's "Use this template" button (not a fork), as the public repo `clamunguia/Byteline`. Starting point: boilerplate commit [`22e581f009dc264dd8eb76a2873a46834de8a1d1`](https://github.com/adobe/aem-boilerplate/commit/22e581f009dc264dd8eb76a2873a46834de8a1d1) (December 15, 2026). The template doesn't keep history, so this was found by matching the file tree of this repo's first commit to the boilerplate's commits. |
+| AEM Code Sync | The GitHub app is installed on the repo: a push to `main` reaches the preview and live hosts within about a minute, with no manual step. |
+| Content source | da.live site `clamunguia/byteline`, set in the site configuration (`contentSourceUrl: https://content.da.live/clamunguia/byteline/`). No `fstab.yaml`: Edge Delivery reads the site configuration. |
+| Sidekick | Install the [AEM Sidekick](https://chromewebstore.google.com/detail/aem-sidekick/igkmdomcgoebiipaifhmpfjhbjccggml) browser extension. Because the content source in the site configuration is da.live, its "Edit" button opens the current page in da.live. |
+| Index page | Authored in da.live, previewed and published: https://main--byteline--clamunguia.aem.page/ and https://main--byteline--clamunguia.aem.live/ |
+
+### Run locally
+
+```sh
+npm install
+npm run lint          # ESLint for JS, Stylelint for blocks/, styles/ and templates/
+npx -y @adobe/aem-cli up   # local code, content from the preview (main--byteline--clamunguia.aem.page)
+```
+
+`aem up` opens http://localhost:3000. Code (blocks, scripts, styles, templates) is served from the working copy, and content is fetched from the preview, so code changes can be checked against the real authored pages before pushing.

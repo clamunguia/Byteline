@@ -16,6 +16,13 @@ body.article main {
   padding-bottom: 8px;
 }
 
+/* the header section's own children use its padding, not the global section one */
+body.article main > .article-header-section > div {
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
 /* every article region shares the page grid */
 body.article .article-header-section,
 body.article .article-layout,
@@ -29,12 +36,6 @@ body.article main > .section.related > div {
 /* header: breadcrumb, kicker, headline, standfirst, byline */
 body.article .article-header-section {
   padding-top: 16px;
-}
-
-body.article main > .article-header-section > div {
-  max-width: none;
-  margin-inline: 0;
-  padding-inline: 0;
 }
 
 body.article .article-header {
