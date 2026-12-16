@@ -20,8 +20,8 @@ Byteline is a technology news site built on AEM Edge Delivery Services, with con
 
 | Page | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Landing | 100 | 100 | 100 | 69 | 1.7 s | 0.016 | 0 ms |
-| Article | 100 | 100 | 100 | 69 | 1.5 s | 0 | 0 ms |
+| Landing | 100 | 100 | 100 | 69 | 1.4 s | 0.017 | 0 ms |
+| Article | 100 | 100 | 100 | 69 | 1.4 s | 0 | 0 ms |
 
 Screenshots: [`docs/pagespeed/landing-mobile.png`](docs/pagespeed/landing-mobile.png) and [`docs/pagespeed/article-mobile.png`](docs/pagespeed/article-mobile.png).
 
