@@ -2,10 +2,35 @@
 
 Byteline is a technology news site built on AEM Edge Delivery Services, with content authored in Document Authoring (da.live).
 
-## Environments
-- Preview: https://main--byteline--clamunguia.aem.page/
-- Live: https://main--byteline--clamunguia.aem.live/
+## Hand-in
+
+- Repository (public): https://github.com/clamunguia/Byteline
 - Content: https://da.live/#/clamunguia/byteline
+
+| Page | Preview | Live |
+| --- | --- | --- |
+| Landing | https://main--byteline--clamunguia.aem.page/ | https://main--byteline--clamunguia.aem.live/ |
+| Article 1 | https://main--byteline--clamunguia.aem.page/articles/chip-race-power-budgets | https://main--byteline--clamunguia.aem.live/articles/chip-race-power-budgets |
+| Article 2 | https://main--byteline--clamunguia.aem.page/articles/ransomware-backups-hospitals | https://main--byteline--clamunguia.aem.live/articles/ransomware-backups-hospitals |
+| Article 3 | https://main--byteline--clamunguia.aem.page/articles/seven-years-of-updates | https://main--byteline--clamunguia.aem.live/articles/seven-years-of-updates |
+| Search | https://main--byteline--clamunguia.aem.page/search | https://main--byteline--clamunguia.aem.live/search |
+
+### PageSpeed Insights (mobile, live site, December 16, 2026)
+
+| Page | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Landing | 99 | 100 | 100 | 69 | 2.0 s | 0.017 | 0 ms |
+| Article | 100 | 100 | 100 | 69 | 1.7 s | 0 | 0 ms |
+
+Screenshots: [`docs/pagespeed/landing-mobile.png`](docs/pagespeed/landing-mobile.png) and [`docs/pagespeed/article-mobile.png`](docs/pagespeed/article-mobile.png).
+
+The only failing SEO audit is "Page is blocked from indexing". Edge Delivery sends `x-robots-tag: noindex, nofollow` on every `*.aem.page` and `*.aem.live` host, so these test domains never compete with a site's production domain in search results. It goes away once a production domain is configured; it is not set by this code.
+
+### Constraints followed
+
+- Vanilla JavaScript and CSS only: no frameworks, no build step, no runtime libraries (`package.json` has dev dependencies for linting only).
+- Built from the two reference mockups (landing page and article page) only; tablet and phone layouts are my own.
+- Images are free-to-use photos from Wikimedia Commons or generated for the project, credited below.
 
 ## Templates
 
