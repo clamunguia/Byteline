@@ -13,7 +13,8 @@ import { createOptimizedPicture, readBlockConfig } from '../../scripts/aem.js';
  *
  * The index is fetched once, the first time the reader interacts with the block or it comes
  * near the viewport (or straight away when the page opens with ?q=), and kept in memory.
- * Matching is client-side on title, description, section and tags, ignoring case and accents.
+ * Matching is client-side on title, description, section, category, author and tags,
+ * ignoring case and accents.
  */
 
 const DEFAULTS = {
@@ -27,7 +28,7 @@ const DEFAULTS = {
 const DEBOUNCE_MS = 200;
 const ARTICLE_PREFIX = '/articles/';
 const WEIGHTS = {
-  title: 4, tags: 3, section: 2, description: 1,
+  title: 4, tags: 3, author: 3, section: 2, category: 2, description: 1,
 };
 
 /** Lower case, no accents: "Café" → "cafe". */
@@ -99,6 +100,8 @@ function prepare(row) {
       title: normalize(row.title),
       description: normalize(row.description),
       section: normalize(row.section),
+      category: normalize(row.category),
+      author: normalize(row.author),
       tags: normalize(tags.join(' | ')),
     },
   };
@@ -181,7 +184,10 @@ function renderResult(article, terms) {
   const kicker = document.createElement('p');
   kicker.className = 'eyebrow search-result-kicker';
   kicker.append(highlight(article.section, terms));
-  if (article.category) kicker.append(` · ${article.category}`);
+  if (article.category) {
+    kicker.append(' · ');
+    kicker.append(highlight(article.category, terms));
+  }
 
   const title = document.createElement('h2');
   title.className = 'search-result-title';
@@ -196,14 +202,25 @@ function renderResult(article, terms) {
 
   const meta = document.createElement('p');
   meta.className = 'byline search-result-meta';
-  if (article.publicationDate) meta.append(formatDate(article.publicationDate));
+  const metaParts = [];
+  if (article.author) {
+    const author = document.createElement('span');
+    author.className = 'search-result-author';
+    author.append(highlight(article.author, terms));
+    metaParts.push(author);
+  }
+  if (article.publicationDate) metaParts.push(formatDate(article.publicationDate));
+  metaParts.forEach((part, i) => {
+    if (i) meta.append(' · ');
+    meta.append(part);
+  });
   const matchedTags = terms.length
     ? article.tags.filter((tag) => terms.some((term) => normalize(tag).includes(term)))
     : [];
   if (matchedTags.length) {
     const tags = document.createElement('span');
     tags.className = 'search-result-tags';
-    tags.append(article.publicationDate ? ' · Tagged ' : 'Tagged ');
+    tags.append(metaParts.length ? ' · Tagged ' : 'Tagged ');
     matchedTags.forEach((tag, i) => {
       if (i) tags.append(', ');
       tags.append(highlight(tag, terms));

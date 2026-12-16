@@ -105,9 +105,9 @@ The hero image is loaded eagerly with high priority (the LCP element on articles
 
 **Block.** `blocks/search` uses no external library and loads only on pages that contain it, so it adds nothing to other pages.
 - The index is fetched once, the first time the reader focuses, points at or touches the block, or when the block comes within 200 px of the viewport, or straight away when the page opens with `?q=`. It is then kept in memory.
-- Matching runs in the browser on title, description, section and tags. Case and accents are ignored ("sécurity" finds "Security"). Every word must match, title matches rank first, then the newest articles.
+- Matching runs in the browser on title, description, section, category, author and tags. Case and accents are ignored ("sécurity" finds "Security"). Every word must match. Each field a word appears in adds points (title 4, tags 3, author 3, section 2, category 2, description 1); the most points rank first, then the newest articles.
 - Input is debounced by 200 ms. Matched words are highlighted with `<mark>`, shown with a tint and an underline so the highlight doesn't rely on colour alone.
-- Each result uses the story-card look: image, kicker (section · category), title link (h2 under the page's h1), description, date, and any matching tags.
+- Each result uses the story-card look: image, kicker (section · category), title link (h2 under the page's h1), description, author and date, and any matching tags.
 - The URL follows the search (`history.replaceState`), so `/search?q=chips` can be shared and opens with the search already run.
 - States: a spinner and "Loading articles…", an empty state ("No articles match …" with a hint), and an error state with a "Try again" button.
 
