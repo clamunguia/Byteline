@@ -16,12 +16,12 @@ Byteline is a technology news site built on AEM Edge Delivery Services, with con
 | Article 3 | https://main--byteline--clamunguia.aem.page/articles/seven-years-of-updates | https://main--byteline--clamunguia.aem.live/articles/seven-years-of-updates |
 | Search | https://main--byteline--clamunguia.aem.page/search | https://main--byteline--clamunguia.aem.live/search |
 
-### PageSpeed Insights (mobile, live site, December 16, 2026)
+### PageSpeed Insights (mobile, live site, December 17, 2026)
 
 | Page | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Landing | 100 | 100 | 100 | 69 | 1.4 s | 0.017 | 0 ms |
-| Article | 100 | 100 | 100 | 69 | 1.4 s | 0 | 0 ms |
+| Landing | 100 | 100 | 100 | 69 | 1.1 s | 0.017 | 20 ms |
+| Article | 100 | 100 | 100 | 69 | 1.1 s | 0 | 0 ms |
 
 Screenshots: [`docs/pagespeed/landing-mobile.png`](docs/pagespeed/landing-mobile.png) and [`docs/pagespeed/article-mobile.png`](docs/pagespeed/article-mobile.png).
 
