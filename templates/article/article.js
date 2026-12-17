@@ -1,4 +1,5 @@
 import { createResponsivePicture, setResponsiveSources } from '../../scripts/images.js';
+import { formatLongDate, readingMinutes } from '../../scripts/utils.js';
 import {
   buildBlock,
   decorateBlock,
@@ -13,7 +14,8 @@ import {
  * the first section is shown. From metadata it builds everything an author shouldn't type:
  * breadcrumb, kicker, standfirst (description), byline (author, publication-date), reading time,
  * share / copy link / bookmark buttons, topic pills (tags), author box and the highlighted
- * navigation link (section). It also lays the page out as header + hero, body + sidebar, extras.
+ * navigation link (section), and the NewsArticle structured data for search engines.
+ * It also lays the page out as header + hero, body + sidebar, extras.
  *
  * Document structure the template expects:
  * - body sections: an h1 headline, the hero image (+ an italic caption paragraph), the text
@@ -60,18 +62,14 @@ function parseList(value) {
 
 /** "2026-12-15" → <time datetime="2026-12-15">December 15, 2026</time> */
 function formatDate(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value || '');
-  if (!match) return value ? el('span', {}, value) : null;
-  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  const label = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-  return el('time', { datetime: match[0] }, label);
+  const date = formatLongDate(value);
+  if (!date) return value ? el('span', {}, value) : null;
+  return el('time', { datetime: date.iso }, date.label);
 }
 
 /** Reading time from the word count of the article's main content, 200 wpm, rounded up. */
 function readingTime(sections) {
-  const text = sections.map((s) => s.textContent).join(' ');
-  const words = text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
-  return Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
+  return readingMinutes(sections.map((s) => s.textContent).join(' '), WORDS_PER_MINUTE);
 }
 
 /** Removes default-content wrappers and sections left empty after moving content out. */
@@ -252,6 +250,38 @@ function buildAuthorBox({ author, authorImage, bio }) {
   );
 }
 
+/**
+ * schema.org NewsArticle structured data, so search engines can show the article as a news
+ * result (headline, image, author, date). Built from the same metadata as the byline.
+ */
+function addStructuredData(meta, headline) {
+  if (document.head.querySelector('script[type="application/ld+json"][data-article]')) return;
+  const image = getMetadata('og:image');
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    headline,
+    description: meta.description || undefined,
+    image: image ? [new URL(image, window.location.href).href] : undefined,
+    datePublished: formatLongDate(meta.date)?.iso,
+    dateModified: formatLongDate(meta.date)?.iso,
+    author: meta.author ? [{ '@type': 'Person', name: meta.author }] : undefined,
+    articleSection: meta.section || undefined,
+    keywords: meta.tags.length ? meta.tags.join(', ') : undefined,
+    mainEntityOfPage: document.querySelector('link[rel="canonical"]')?.href || window.location.href,
+    publisher: {
+      '@type': 'Organization',
+      name: 'Byteline',
+      logo: { '@type': 'ImageObject', url: new URL('/apple-touch-icon.png', window.location.href).href },
+    },
+  };
+  const script = document.createElement('script');
+  script.type = 'application/ld+json';
+  script.dataset.article = '';
+  script.textContent = JSON.stringify(data); // undefined values are left out
+  document.head.append(script);
+}
+
 /** Marks the header navigation link of the article's section as current (header loads later). */
 function highlightNav(section) {
   if (!section) return;
@@ -346,4 +376,5 @@ export default function decorate(main) {
 
   main.replaceChildren(headerSection, layout, ...relatedSections);
   highlightNav(meta.section);
+  addStructuredData(meta, h1.textContent.trim());
 }

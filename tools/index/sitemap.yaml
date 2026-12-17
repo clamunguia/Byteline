@@ -1,0 +1,9 @@
+# Byteline sitemap. Applied to the site configuration with:
+#   POST https://admin.hlx.page/config/clamunguia/sites/byteline/content/sitemap.yaml
+# Built from the "sitemap" index in query.yaml; Edge Delivery regenerates it when pages are published.
+version: 1
+sitemaps:
+  default:
+    source: /sitemap.json
+    destination: /sitemap.xml
+    lastmod: YYYY-MM-DD

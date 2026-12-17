@@ -8,6 +8,8 @@
  * with no visible difference (about 9% smaller).
  */
 
+import { mediaSrcset as srcset } from './utils.js';
+
 const WIDTHS = [320, 480, 640, 750, 1000, 1400, 2000];
 
 /** Path of a same-origin media URL, or null for images hosted elsewhere. */
@@ -16,10 +18,6 @@ function mediaPath(src) {
   const url = new URL(src, window.location.href);
   return url.origin === window.location.origin ? url.pathname : null;
 }
-
-const srcset = (path, format, widths) => widths
-  .map((w) => `${path}?width=${w}&format=${format}&optimize=high ${w}w`)
-  .join(', ');
 
 /**
  * Gives a picture a WebP source and a fallback, both with a width-based srcset.

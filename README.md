@@ -15,6 +15,7 @@ Byteline is a technology news site built on AEM Edge Delivery Services, with con
 | Article 2 | https://main--byteline--clamunguia.aem.page/articles/ransomware-backups-hospitals | https://main--byteline--clamunguia.aem.live/articles/ransomware-backups-hospitals |
 | Article 3 | https://main--byteline--clamunguia.aem.page/articles/seven-years-of-updates | https://main--byteline--clamunguia.aem.live/articles/seven-years-of-updates |
 | Search | https://main--byteline--clamunguia.aem.page/search | https://main--byteline--clamunguia.aem.live/search |
+| Section pages | https://main--byteline--clamunguia.aem.page/ai (also `/security`, `/hardware`, `/software`, `/startups`, `/opinion`, `/latest`) | https://main--byteline--clamunguia.aem.live/ai |
 
 ### PageSpeed Insights (mobile, live site, December 17, 2026)
 
@@ -43,6 +44,7 @@ Every SEO audit passes except "Page is blocked from indexing", which on its own 
 | AI usage log | [AI usage log](#ai-usage-log) |
 | Image sources and licences | [Images and credits](#images-and-credits), [Article photos](#article-photos) |
 | Known issues and next steps | [Known issues](#known-issues), [With another day](#with-another-day) |
+| Tests, CI, docs for the team | [Quality and team workflow](#quality-and-team-workflow) |
 
 ## Templates
 
@@ -67,6 +69,9 @@ Section layouts are chosen with `Section Metadata` → `Style`: `lead`, `stories
 | `quote` | — | the quotation, then (optional) the attribution "Name, title or company". Based on the Block Collection quote block |
 | `takeaways` | — | the title ("Key takeaways"), then a bulleted list |
 | `search` | — | optional key \| value rows: `Label`, `Placeholder`, `Index`, `Empty message` (`{query}` is replaced), `Empty hint`, `Error message` |
+| `article-list` | — | optional key \| value rows: `Section` (default: the page's `section` metadata), `Tag`, `Limit`, `Empty message`, `Index`. Lists matching articles from the index as story cards |
+
+Each block folder has a `README.md` with its content model, variants and what happens when content is missing (the `.md` files are not published).
 
 Every text, link and image comes from the document, so authors can change all of it in da.live.
 
@@ -94,6 +99,9 @@ An article is a normal document with `Template: article`. The author writes the 
 | Author box (photo, name, bio, "More from this author") | `author`, `author-image`, `author-bio` |
 | Highlighted navigation link | `section`, matched to the header link with the same name or path |
 | Sidebar | the fragment in `sidebar` metadata, by default `/fragments/article-sidebar` (newsletter card + Most read), so it is authored once for all articles |
+| NewsArticle structured data (JSON-LD) | all of the above plus `og:image`, so search engines can show the article as a news result |
+
+**Bulk metadata.** The `/metadata` sheet in da.live sets `Template: article` and the sidebar for every `/articles/**` page, so a new article works even if the author forgets the metadata (page metadata still wins). It also marks `/library/**` and `/fragments/**` as `noindex`.
 
 The hero image is loaded eagerly with high priority (the LCP element on articles); other images are lazy and keep fixed aspect ratios, so nothing shifts. Article pages hide the header's utility bar, as in the article mockup, and reserve the smaller header height.
 
@@ -111,6 +119,10 @@ The hero image is loaded eagerly with high priority (the LCP element on articles
 | `topics` | Browse topics, article tags | Added the `tags` variant (smaller pills that always wrap). The article template builds the block from the `tags` metadata, with the same code path as an authored block. |
 | `header` | all pages | Added the style for the highlighted section link; the article template sets it once the header has loaded. |
 
+## Section pages
+
+`/ai`, `/security`, `/hardware`, `/software`, `/startups`, `/opinion` and `/latest` are short documents: an h1, an intro sentence and an `Article List` block with the section name (`/latest` has none, so it lists everything). The block reads the same index as search, so a new article appears in its section as soon as it is published. The header link of the current section is highlighted (`aria-current="page"`). Sections without articles yet show a friendly empty message.
+
 ## Search
 
 **Index.** The query index is set in the site configuration (this project does not use `helix-query.yaml`). The definition is kept in `tools/index/query.yaml` and applied with `POST https://admin.hlx.page/config/clamunguia/sites/byteline/content/query.yaml`. It indexes `/articles/**` into `/query-index.json` with `title`, `description`, `image`, `author`, `publicationDate`, `section`, `category`, `tags` (an array, from the `article:tag` meta tags), `template` and `lastModified`. Pages are added when they are published.
@@ -126,6 +138,10 @@ The hero image is loaded eagerly with high priority (the LCP element on articles
 **Accessibility.** The field has a visible `<label>`, and the form sits in a `role="search"` landmark. The number of results is announced in an `aria-live="polite"` status that is also tied to the field. Everything works with the keyboard: type, press Enter, then Tab to the results.
 
 **Header.** The round search button in the header is authored as `:search:` linking to `/search`.
+
+**Shared code.** Fetching the index (`scripts/article-index.js`), the matching and ranking (`scripts/utils.js`) and the result cards (`scripts/story-card.js`, `styles/story-card.css`) are shared with the `article-list` block.
+
+**Sitemap.** A second index in `tools/index/query.yaml` (`sitemap`: every public page except the library, fragments, nav, footer and metadata) feeds `/sitemap.xml` through `tools/index/sitemap.yaml`, applied to the site configuration.
 
 ## Newsletter form
 
@@ -171,7 +187,7 @@ SVG icons live in `/icons/` (search, share, link, bookmark, arrow-right, menu). 
 
 | Item | Location in da.live |
 | --- | --- |
-| Block documents | `/library/blocks/lead-story`, `story-list`, `cards`, `topics`, `newsletter`, `quote`, `takeaways`, `search` (each variant with a `library-metadata` description) |
+| Block documents | `/library/blocks/lead-story`, `story-list`, `cards`, `topics`, `newsletter`, `quote`, `takeaways`, `search`, `article-list` (each variant with a `library-metadata` description) |
 | Template documents | `/library/templates/landing`, `/library/templates/article` |
 | Sheets | `/library/blocks` (name, path), `/library/templates` (key, value), `/library/icons` (key, value, icon) |
 | Icon files | `/library/icons/*.svg` |
@@ -239,6 +255,21 @@ npx -y @adobe/aem-cli up   # local code, content from the preview (main--bytelin
 
 `aem up` opens http://localhost:3000. Code (blocks, scripts, styles, templates) is served from the working copy, and content is fetched from the preview, so code changes can be checked against the real authored pages before pushing.
 
+## Quality and team workflow
+
+| What | Where | How |
+| --- | --- | --- |
+| Lint | `npm run lint` | ESLint (airbnb) for JS, Stylelint for `blocks/`, `styles/` and `templates/` |
+| Unit tests | `npm test`, `test/utils.test.js` | Node's built-in `node:test`, no dependencies. Covers normalizing, highlight ranges, search ranking, filters, reading time, dates and srcsets (`scripts/utils.js`) |
+| CI on every push | `.github/workflows/main.yaml` | `npm ci` and lint. Running `npm test` there too is ready but not pushed yet (see below) |
+| Performance budget on every PR | `.github/workflows/lighthouse.yaml` (ready, not pushed yet) | Waits for Code Sync, then runs Lighthouse (mobile, median of 3 runs) on the branch preview (`<branch>--byteline--clamunguia.aem.page`): landing page and an article. Fails below Performance 90, Accessibility 95 or Best Practices 95, and writes a table to the PR summary (`.github/scripts/lighthouse-check.js`) |
+| Block documentation | `blocks/*/README.md`, `templates/*/README.md` | Content model, variants, behaviour when content is missing |
+| Decisions | [`docs/adr/`](docs/adr/README.md) | Why: no build step, the template loader, opinion as a variant, responsive images, client-side search, the lead photo, the shared index and cards |
+
+Working rule: one branch per change, open a PR, check its preview link and the Lighthouse summary, then merge to `main`.
+
+**Pending:** GitHub only accepts changes to `.github/workflows/` from a credential with the `workflow` permission. The two workflow files (unit tests in `main.yaml`, and the new `lighthouse.yaml`) are ready but not in the repository yet; the script they run (`.github/scripts/lighthouse-check.js`) is.
+
 ## AI usage log
 
 **Tools.** An AI coding assistant (Claude, in the AEM Coder workspace) wrote most of the code, drafted the sample copy, sourced the images and ran the checks: Playwright for browser testing, Lighthouse and PageSpeed Insights for performance, the GitHub and Wikimedia Commons APIs, and the aem.live and da.live documentation. I reviewed each step, decided what to keep and asked for changes. Linting is ESLint and Stylelint from the boilerplate.
@@ -265,21 +296,22 @@ npx -y @adobe/aem-cli up   # local code, content from the preview (main--bytelin
 ## Known issues
 
 - **SEO is 69 on the test hosts.** Edge Delivery sends `noindex` on `*.aem.page` and `*.aem.live`. It needs a production domain, not a code change.
-- **Many links go nowhere yet.** Navigation sections (`/ai`, `/security`…), the breadcrumb section links, footer pages, topic pills and the Latest / Most read items other than the three articles have no pages, so they return 404.
+- **Some links still go nowhere.** The navigation, breadcrumb and footer section links and the topic pills now work (section pages and searches). The footer's Company and Follow pages, and the Latest / Most read items other than the three articles, have no pages yet, so they return 404.
 - **Search is simple.** It matches substrings, so a short word such as "ai" also matches inside longer words. There is no typo tolerance, and the article body isn't indexed.
 - **The newsletter form sends nothing:** it validates and confirms only, by design.
 - **Bookmarks are per browser** (`localStorage`); there is no page that lists them.
 - **JavaScript isn't minified** (about 3 KiB), because there is no build step.
 - **The utility-bar date** uses the reader's own clock and US English formatting.
-- **Only linting is automated;** the browser checks were run by hand.
+- **Browser checks (keyboard paths, layout shift per width) were run by hand;** unit tests and Lighthouse budgets are automated.
 
 ## With another day
 
-1. **Section pages** (`/ai`, `/security`…) built from the query index with a `section` template, which fixes the 404s in the navigation, breadcrumb and footer.
-2. **Search:** match from the start of words, add filters by section and tag, show a body snippet, and add a `sitemap.xml`.
-3. **Unit tests** with `node:test` (no dependencies) for search normalising, highlighting and ranking, the reading time and the date formatting.
+1. **Search:** match from the start of words, filters by section and tag in the UI, a body snippet, pagination on section pages.
+2. **Editorial lists from the index:** "Latest" and "Most read" generated from the index or a da.live sheet instead of written by hand on each page.
+3. **Browser tests:** Playwright checks for the keyboard paths (newsletter, article buttons, search) and layout shift per width, in CI.
 4. **Newsletter:** send sign-ups to a real list (for example a da.live sheet through a small form service), with consent handling.
 5. **Author pages** and a "Saved articles" page for bookmarks.
 6. **Images:** art-directed crops per breakpoint and a lighter lead photo.
 7. **Monitoring:** use Edge Delivery's RUM data to track Core Web Vitals from real readers.
+8. **Placeholders sheet** for interface strings ("Link copied", "Loading articles…"), so they can be edited or translated without a developer.
 

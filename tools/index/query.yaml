@@ -38,3 +38,21 @@ indices:
       lastModified:
         select: none
         value: parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
+  # every public page, for /sitemap.xml (see tools/index/sitemap.yaml)
+  sitemap:
+    include:
+      - '/**'
+    exclude:
+      - '/library/**'
+      - '/fragments/**'
+      - '/nav'
+      - '/footer'
+      - '/metadata'
+    target: /sitemap.json
+    properties:
+      lastModified:
+        select: none
+        value: parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
+      robots:
+        select: head > meta[name="robots"]
+        value: attribute(el, "content")

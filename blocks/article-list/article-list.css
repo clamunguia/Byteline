@@ -1,0 +1,18 @@
+/* the cards themselves come from styles/story-card.css */
+.article-list {
+  margin-top: 32px;
+}
+
+/* reserve room while the index loads, so the footer doesn't jump */
+.article-list:not([data-loaded]) {
+  min-height: 60vh;
+}
+
+.article-list .article-list-message {
+  margin: 0;
+  padding: 24px;
+  border-radius: 4px;
+  background-color: var(--surface-color);
+  color: var(--body-text-color);
+  font-size: var(--body-font-size-m);
+}

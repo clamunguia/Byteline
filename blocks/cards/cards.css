@@ -12,7 +12,10 @@
   flex-direction: column;
 }
 
+/* the image sits on top of a 4:3 box, so the box has its height before the image loads */
 .cards .cards-card-image {
+  position: relative;
+  flex: none;
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 2px;
@@ -20,6 +23,8 @@
 
 .cards .cards-card-image picture,
 .cards .cards-card-image img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;

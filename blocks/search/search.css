@@ -133,68 +133,10 @@
   margin-top: 16px;
 }
 
-/* results: the same look as the story cards */
+/* results use the shared story cards (styles/story-card.css); only the list height is here */
 .search .search-results {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
   min-height: 40vh;
-  margin: 24px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.search .search-result {
-  display: grid;
-  grid-template-columns: 116px minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-  padding-top: 24px;
-  border-top: 1px solid var(--line-color);
-}
-
-.search .search-result-image {
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: 2px;
-  background-color: var(--placeholder-color);
-}
-
-.search .search-result-image picture,
-.search .search-result-image img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.search .search-result-body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.search .search-result-body > * {
-  margin: 0;
-}
-
-.search .search-result-title {
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: 0;
-  text-wrap: balance;
-}
-
-.search .search-result-title a:any-link {
-  color: inherit;
-}
-
-.search .search-result-description {
-  color: var(--body-text-color);
-  font-size: var(--body-font-size-s);
-  line-height: 1.5;
-  text-wrap: pretty;
+  margin-top: 24px;
 }
 
 .search mark {
@@ -203,35 +145,4 @@
   background-color: #ffe2cf;
   box-shadow: inset 0 -2px 0 var(--accent-bright-color);
   color: inherit;
-}
-
-@media (width >= 600px) {
-  .search .search-results {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 40px 24px;
-  }
-
-  .search .search-result {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    padding-top: 0;
-    border-top: 0;
-  }
-
-  .search .search-result-body {
-    gap: 10px;
-    margin-top: 20px;
-  }
-
-  .search .search-result-title {
-    font-size: var(--heading-font-size-s);
-  }
-}
-
-@media (width >= 900px) {
-  .search .search-results {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 48px 32px;
-  }
 }
