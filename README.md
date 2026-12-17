@@ -261,14 +261,12 @@ npx -y @adobe/aem-cli up   # local code, content from the preview (main--bytelin
 | --- | --- | --- |
 | Lint | `npm run lint` | ESLint (airbnb) for JS, Stylelint for `blocks/`, `styles/` and `templates/` |
 | Unit tests | `npm test`, `test/utils.test.js` | Node's built-in `node:test`, no dependencies. Covers normalizing, highlight ranges, search ranking, filters, reading time, dates and srcsets (`scripts/utils.js`) |
-| CI on every push | `.github/workflows/main.yaml` | `npm ci` and lint. Running `npm test` there too is ready but not pushed yet (see below) |
-| Performance budget on every PR | `.github/workflows/lighthouse.yaml` (ready, not pushed yet) | Waits for Code Sync, then runs Lighthouse (mobile, median of 3 runs) on the branch preview (`<branch>--byteline--clamunguia.aem.page`): landing page and an article. Fails below Performance 90, Accessibility 95 or Best Practices 95, and writes a table to the PR summary (`.github/scripts/lighthouse-check.js`) |
+| CI on every push | `.github/workflows/main.yaml` | `npm ci`, lint and unit tests (GitHub Actions, "Build") |
+| Performance budget on every PR | `.github/workflows/lighthouse.yaml` | Waits for Code Sync, then runs Lighthouse (mobile, median of 3 runs) on the branch preview (`<branch>--byteline--clamunguia.aem.page`): landing page and an article. Fails below Performance 90, Accessibility 95 or Best Practices 95, and writes a table to the PR summary (`.github/scripts/lighthouse-check.js`) |
 | Block documentation | `blocks/*/README.md`, `templates/*/README.md` | Content model, variants, behaviour when content is missing |
 | Decisions | [`docs/adr/`](docs/adr/README.md) | Why: no build step, the template loader, opinion as a variant, responsive images, client-side search, the lead photo, the shared index and cards |
 
 Working rule: one branch per change, open a PR, check its preview link and the Lighthouse summary, then merge to `main`.
-
-**Pending:** GitHub only accepts changes to `.github/workflows/` from a credential with the `workflow` permission. The two workflow files (unit tests in `main.yaml`, and the new `lighthouse.yaml`) are ready but not in the repository yet; the script they run (`.github/scripts/lighthouse-check.js`) is.
 
 ## AI usage log
 
