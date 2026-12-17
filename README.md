@@ -135,7 +135,7 @@ The form is client-side only and sends nothing anywhere. The field has a visible
 
 - **LCP element:** the lead story image (`lead-story` block) on the landing page, the hero on articles. `loadEager()` marks the first image of the page `eager` with `fetchpriority="high"` before any block loads, so its download starts immediately, and the block reuses that authored `<picture>` instead of building a new one (no second download). Every other image is lazy.
 - Image sizes follow their slot: `scripts/images.js` gives every picture a WebP and a fallback `srcset` with several widths (320–2000 px) plus a `sizes` that describes where it is shown, so the browser downloads the smallest file that is sharp on the reader's screen (for example 320 px for the 116 px phone thumbnails, 480 px for desktop story cards, 96 px for the byline photo). All renditions use `optimize=high`, about 9 % smaller than the default with no visible difference.
-- The lead photo (a silicon wafer) is the heaviest image: its fine circuitry barely compresses. PageSpeed still suggests saving some KiB on it; softening or cropping it was tested and either looked blurry or saved little, so it was kept.
+- The lead photo used to be a silicon wafer: its fine circuitry barely compressed (114 KB in WebP at 750 px), and softening or cropping it either looked blurry or saved little. It was replaced by a photo with large smooth areas (power pylons at sunset, which also suits the story): 26 KB at the same size.
 - No third-party requests: everything (code, fonts, images, index) comes from the site's own domain. The boilerplate's placeholder consent scripts and the empty `lazy-styles.css` were removed, so no request is made for nothing.
 - Not fixed on purpose: Lighthouse suggests minifying JavaScript (about 3 KiB). That needs a build step, which this project does not use.
 - Every content image is a `<picture>` with `width` and `height` (the authored size, or the slot's default size when the source has none), and image slots have a fixed aspect ratio.
@@ -184,7 +184,8 @@ Photos are cropped to their slot (16:9 lead, 4:3 cards), resized to 1600 or 1200
 
 | File | Used for | Source | Author | Licence |
 | --- | --- | --- | --- | --- |
-| `chip-race-silicon-wafer.jpg` | Lead story | [Wikimedia Commons: Silicon Wafer 20200519](https://commons.wikimedia.org/wiki/File:5C2A5953R_-_49913961083_%E2%80%93_Silicon_Wafer_20200519.jpg) | Rob Bulmahn | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized |
+| `chip-race-power-pylons.jpg` | Lead story (landing), chip article hero and its "Keep reading" cards | [Wikimedia Commons: 500 kV sunset](https://commons.wikimedia.org/wiki/File:500_kV_sunset.jpg) | Uni Taz | Public domain (no credit required; credited anyway), cropped to 16:9 and resized |
+| `chip-race-silicon-wafer.jpg` | Inline image in the phone article | [Wikimedia Commons: Silicon Wafer 20200519](https://commons.wikimedia.org/wiki/File:5C2A5953R_-_49913961083_%E2%80%93_Silicon_Wafer_20200519.jpg) | Rob Bulmahn | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized |
 | `security-datacenter-racks.jpg`, `datacenter-racks-wide.jpg` | Security story, article hero | [Wikimedia Commons: Datacenter Server Racks](https://commons.wikimedia.org/wiki/File:Datacenter_Server_Racks_(22370909788).jpg) | Carl Lender | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized |
 | `hardware-smartphone-screen.jpg` | Hardware story | [Wikimedia Commons: Smartphone display screen](https://commons.wikimedia.org/wiki/File:Smartphone_display_screen.jpg) | Skitterphoto | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (no credit required) |
 | `software-keyboard-abstract.jpg` | Software story | [Wikimedia Commons: Laptop keyboard abstraction](https://commons.wikimedia.org/wiki/File:Laptop_keyboard_abstraction.jpg) | Martin Vorel | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped and resized; the adapted image is shared under the same licence |
@@ -195,7 +196,7 @@ Photos are cropped to their slot (16:9 lead, 4:3 cards), resized to 1600 or 1200
 
 | Article | Hero | Inline image |
 | --- | --- | --- |
-| The chip race… (`/articles/chip-race-power-budgets`) | Silicon wafer, Rob Bulmahn, CC BY 2.0 | Server racks, Carl Lender, CC BY 2.0 |
+| The chip race… (`/articles/chip-race-power-budgets`) | Power pylons at sunset, Uni Taz, public domain | Server racks, Carl Lender, CC BY 2.0 |
 | Ransomware crews… (`/articles/ransomware-backups-hospitals`) | Server racks, Carl Lender, CC BY 2.0 | Laptop keyboard, Martin Vorel, CC BY-SA 4.0 |
 | Phone makers… (`/articles/seven-years-of-updates`) | Smartphone screen, Skitterphoto, CC0 | Silicon wafer, Rob Bulmahn, CC BY 2.0 |
 
@@ -267,7 +268,6 @@ npx -y @adobe/aem-cli up   # local code, content from the preview (main--bytelin
 - **Search is simple.** It matches substrings, so a short word such as "ai" also matches inside longer words. There is no typo tolerance, and the article body isn't indexed.
 - **The newsletter form sends nothing:** it validates and confirms only, by design.
 - **Bookmarks are per browser** (`localStorage`); there is no page that lists them.
-- **The lead photo is heavy.** The silicon wafer is very detailed and compresses badly. A less detailed photo would remove the remaining image-delivery suggestion.
 - **JavaScript isn't minified** (about 3 KiB), because there is no build step.
 - **The utility-bar date** uses the reader's own clock and US English formatting.
 - **Only linting is automated;** the browser checks were run by hand.
