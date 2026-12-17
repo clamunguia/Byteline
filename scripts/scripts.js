@@ -226,6 +226,25 @@ const LCP_SIZES = {
 };
 
 /**
+ * Downloads the JS (with its imports) and CSS of the blocks in a section, without running
+ * them: they still run in order when the section loads. Used for the first section so its
+ * block files load in parallel with the template instead of one after the other.
+ * The CSS is awaited, because loadBlock treats a stylesheet already in the page as loaded.
+ * @param {Element} section
+ */
+async function prefetchBlocks(section) {
+  if (!section) return;
+  const names = [...new Set([...section.querySelectorAll('div.block')].map((b) => b.dataset.blockName))];
+  await Promise.all(names.map((name) => {
+    const base = `${window.hlx.codeBasePath}/blocks/${name}/${name}`;
+    return Promise.all([
+      loadCSS(`${base}.css`).catch(() => {}),
+      import(`${base}.js`).catch(() => {}),
+    ]);
+  }));
+}
+
+/**
  * Loads everything needed to get to LCP.
  * @param {Element} doc The container element
  */
@@ -244,7 +263,8 @@ async function loadEager(doc) {
       lcpImage.fetchPriority = 'high';
     }
     decorateMain(main);
-    await loadTemplate(main);
+    // download the first section's blocks while the template loads, instead of after it
+    await Promise.all([loadTemplate(main), prefetchBlocks(main.querySelector('.section'))]);
     document.body.classList.add('appear');
     await loadSection(main.querySelector('.section'), waitForFirstImage);
   }
