@@ -1,0 +1,38 @@
+name: Lighthouse
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+
+    # Each branch gets its own preview: https://<branch>--byteline--clamunguia.aem.page
+    - name: Branch preview URL
+      id: preview
+      env:
+        HEAD_REF: ${{ github.head_ref }}
+      run: |
+        branch=$(printf '%s' "$HEAD_REF" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]+/-/g; s/^-+//; s/-+$//')
+        echo "base=https://${branch}--byteline--clamunguia.aem.page" >> "$GITHUB_OUTPUT"
+
+    # Code Sync copies the branch to Edge Delivery a few seconds after the push
+    - name: Wait for Code Sync
+      env:
+        BASE: ${{ steps.preview.outputs.base }}
+      run: |
+        for i in $(seq 1 30); do
+          if curl -sf -o /dev/null "$BASE/scripts/scripts.js"; then exit 0; fi
+          sleep 10
+        done
+        echo "The branch preview did not come up: $BASE" && exit 1
+
+    - name: Lighthouse (mobile) on the landing page and an article
+      env:
+        BASE: ${{ steps.preview.outputs.base }}
+      run: node .github/scripts/lighthouse-check.js "$BASE/" "$BASE/articles/chip-race-power-budgets"
